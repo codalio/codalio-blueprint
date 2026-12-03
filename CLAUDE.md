@@ -1,9 +1,25 @@
 # codalio-blueprint — contributor guide
 
-This repo ships a set of planning skills, flagship being **prd-builder**, as a
-plugin for IDE coding agents (Claude Code, Cursor, Codex, Antigravity,
-Gemini). Full details in [CONTRIBUTING.md](CONTRIBUTING.md); rules below
+This repo ships 12 skills for coding agents as one plugin, built around a
+plan-then-review loop. Planning skills decide what to build. Review skills
+check what the agent produced. Measurement skills track code quality and
+delivery. It installs in Claude Code, Codex, Cursor, Antigravity and Gemini
+CLI. Full details in [CONTRIBUTING.md](CONTRIBUTING.md). The rules below
 apply to any edit made here.
+
+## Layout
+
+- **Plan:** `prd-builder`, `mvp-checklist`, `gtm-plan`, `arch-evaluation`,
+  `doc-generation`, `code-to-prd`
+- **Review:** `secure-coding`, `efficient-coding`, `regression-analysis`,
+  `test-planning`
+- **Measure:** `code-quality`, `productivity-metrics`
+- Each skill lives in `skills/<name>/SKILL.md`, with optional `references/`
+  and `scripts/`.
+- The plugin manifests are listed in `scripts/validate-manifests.sh`. They
+  must share one version, description and keyword list. The script fails if
+  they drift.
+- `AGENTS.md` is a symlink to this file. Edit `CLAUDE.md`, not `AGENTS.md`.
 
 ## Rules
 
