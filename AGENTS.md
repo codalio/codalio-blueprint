@@ -19,7 +19,9 @@ apply to any edit made here.
 - The plugin manifests are listed in `scripts/validate-manifests.sh`. They
   must share one version, description and keyword list. The script fails if
   they drift.
-- `AGENTS.md` is a symlink to this file. Edit `CLAUDE.md`, not `AGENTS.md`.
+- This file (`AGENTS.md`) is the guide for every coding agent. Claude Code
+  loads it through `.claude/CLAUDE.md`, which only contains `@../AGENTS.md`.
+  Edit this file, not that one.
 
 ## Rules
 
