@@ -2,6 +2,7 @@
 set -euo pipefail
 
 MANIFESTS=(
+  "plugin.json"
   ".claude-plugin/plugin.json"
   ".claude-plugin/marketplace.json"
   ".codex-plugin/plugin.json"
@@ -124,6 +125,30 @@ if node -e "
   if (bad) process.exit(1);
   console.log('OK: description and keywords match across manifests');
 " "${MANIFESTS[@]}"; then
+  :
+else
+  fail=1
+fi
+
+# Root plugin.json follows the Agent Plugins spec 1.0.0
+# (https://agent-plugins.org/specification): exact $schema, closed field set,
+# no skills field (skills are found in skills/ automatically).
+if node -e "
+  const fs = require('fs');
+  const m = JSON.parse(fs.readFileSync('plugin.json', 'utf8'));
+  const SCHEMA = 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json';
+  const allowed = ['\$schema', 'name', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords', 'extensions'];
+  let bad = false;
+  const err = (msg) => { console.error('plugin.json: ' + msg); bad = true; };
+  if (m['\$schema'] !== SCHEMA) err('\$schema must be ' + SCHEMA);
+  if (!/^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\$/.test(m.name || '') || m.name.length > 64) err('invalid name');
+  for (const k of Object.keys(m)) if (!allowed.includes(k)) err('field \"' + k + '\" is not allowed by the Agent Plugins spec');
+  if (m.author !== undefined) {
+    for (const k of Object.keys(m.author)) if (!['name', 'email', 'url'].includes(k)) err('author.' + k + ' is not allowed');
+  }
+  if (bad) process.exit(1);
+  console.log('OK: plugin.json follows Agent Plugins 1.0.0');
+"; then
   :
 else
   fail=1

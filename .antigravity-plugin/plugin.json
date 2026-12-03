@@ -32,6 +32,5 @@
 		"dora-metrics",
 		"codalio",
 		"blueprint"
-	],
-	"skills": "./skills/"
+	]
 }
