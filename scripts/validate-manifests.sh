@@ -20,8 +20,10 @@ for f in "${MANIFESTS[@]}"; do
   fi
   if node -e "
     const m = JSON.parse(require('fs').readFileSync('$f', 'utf8'));
-    const required = ['name', 'version', 'description'];
-    const target = Array.isArray(m.plugins) ? m.plugins[0] : m;
+    const isMarketplace = Array.isArray(m.plugins);
+    // A marketplace entry takes its version from the plugin's plugin.json, so it needs a source instead.
+    const required = isMarketplace ? ['name', 'source', 'description'] : ['name', 'version', 'description'];
+    const target = isMarketplace ? m.plugins[0] : m;
     for (const key of required) {
       if (!target[key]) { console.error('$f missing required field: ' + key); process.exit(1); }
     }
@@ -50,5 +52,46 @@ for skill in skills/*/SKILL.md; do
     fail=1
   fi
 done
+
+# Versions: every manifest must match .release-please-manifest.json, and
+# release-please must be set up to bump each one on the next release.
+if node -e "
+  const fs = require('fs');
+  const manifests = process.argv.slice(1);
+  const expected = JSON.parse(fs.readFileSync('.release-please-manifest.json', 'utf8'))['.'];
+  const config = JSON.parse(fs.readFileSync('release-please-config.json', 'utf8'));
+  const bumped = new Set((config.packages['.']['extra-files'] || [])
+    .filter((e) => e.type === 'json' && e.jsonpath === '\$.version')
+    .map((e) => e.path));
+  let bad = false;
+  for (const f of manifests) {
+    if (!fs.existsSync(f)) continue;
+    const m = JSON.parse(fs.readFileSync(f, 'utf8'));
+    if (Array.isArray(m.plugins)) {
+      // Claude Code docs: don't set version in both plugin.json and the marketplace entry.
+      m.plugins.forEach((p, i) => {
+        if (p.version !== undefined) {
+          console.error(f + ': plugins[' + i + '] sets version \"' + p.version + '\". Remove it: the version comes from .claude-plugin/plugin.json.');
+          bad = true;
+        }
+      });
+      continue;
+    }
+    if (m.version !== expected) {
+      console.error(f + ': version is \"' + m.version + '\" but .release-please-manifest.json says \"' + expected + '\"');
+      bad = true;
+    }
+    if (!bumped.has(f)) {
+      console.error(f + ': not in release-please-config.json extra-files with jsonpath \$.version, so releases will not bump it');
+      bad = true;
+    }
+  }
+  if (bad) process.exit(1);
+  console.log('OK: all manifest versions are ' + expected);
+" "${MANIFESTS[@]}"; then
+  :
+else
+  fail=1
+fi
 
 exit $fail

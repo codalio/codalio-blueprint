@@ -9,7 +9,6 @@
 			"name": "codalio-blueprint",
 			"source": "./",
 			"description": "Planning and review skills for IDE coding agents: turn a rough product idea into a written PRD, then review what gets built for security, performance, regression risk, and test coverage.",
-			"version": "0.1.0",
 			"author": {
 				"name": "Codalio",
 				"url": "https://github.com/codalio"
