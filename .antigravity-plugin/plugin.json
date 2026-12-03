@@ -1,7 +1,7 @@
 {
 	"name": "codalio-blueprint",
 	"version": "0.5.0",
-	"description": "Planning and review skills for IDE coding agents: turn a rough product idea into a written PRD, then review what gets built for security, performance, regression risk, and test coverage.",
+	"description": "Plan-then-review skills for coding agents: turn a product idea into a PRD and GTM plan, then review and measure what gets built for security, performance, regression risk, test coverage and code quality.",
 	"author": {
 		"name": "Codalio",
 		"url": "https://github.com/codalio"
@@ -10,11 +10,26 @@
 	"repository": "https://github.com/codalio/codalio-blueprint",
 	"license": "MIT",
 	"keywords": [
+		"agent-skills",
+		"claude-code",
+		"claude-code-plugin",
+		"spec-driven-development",
 		"prd",
 		"product-requirements",
-		"founders",
+		"product-management",
 		"mvp",
+		"gtm",
+		"go-to-market",
+		"founders",
 		"planning",
+		"code-review",
+		"security",
+		"performance",
+		"testing",
+		"regression",
+		"code-quality",
+		"developer-productivity",
+		"dora-metrics",
 		"codalio",
 		"blueprint"
 	],

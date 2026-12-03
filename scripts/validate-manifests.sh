@@ -94,4 +94,39 @@ else
   fail=1
 fi
 
+# Metadata: description, keywords and marketplace tags must be identical
+# everywhere they appear, so they can't drift. .claude-plugin/plugin.json is
+# the reference. gemini-extension.json has no keywords field.
+if node -e "
+  const fs = require('fs');
+  const ref = JSON.parse(fs.readFileSync('.claude-plugin/plugin.json', 'utf8'));
+  const refKw = JSON.stringify(ref.keywords);
+  let bad = false;
+  const check = (where, field, value, expected) => {
+    if (JSON.stringify(value) !== JSON.stringify(expected)) {
+      console.error(where + ': ' + field + ' differs from .claude-plugin/plugin.json');
+      bad = true;
+    }
+  };
+  for (const f of process.argv.slice(1)) {
+    if (!fs.existsSync(f)) continue;
+    const m = JSON.parse(fs.readFileSync(f, 'utf8'));
+    // [label, object, needsKeywords]
+    const targets = Array.isArray(m.plugins)
+      ? [[f, m, false], ...m.plugins.map((p, i) => [f + ' plugins[' + i + ']', p, true])]
+      : [[f, m, f !== 'gemini-extension.json']];
+    for (const [where, t, needsKeywords] of targets) {
+      check(where, 'description', t.description, ref.description);
+      if (needsKeywords || t.keywords !== undefined) check(where, 'keywords', t.keywords, ref.keywords);
+      if (t.tags !== undefined) check(where, 'tags', t.tags, ref.keywords);
+    }
+  }
+  if (bad) process.exit(1);
+  console.log('OK: description and keywords match across manifests');
+" "${MANIFESTS[@]}"; then
+  :
+else
+  fail=1
+fi
+
 exit $fail
