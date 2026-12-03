@@ -1,27 +1,40 @@
 # codalio-blueprint
 
-A set of planning and review skills for IDE coding agents, starting from a rough product idea and going all the way through launch — flagship skill turns an idea into a written PRD, and later skills review what gets built.
+Plan-then-review skills for coding agents. Plan what to build before you prompt, then review and measure what came back.
 
-- **Idea in, PRD out.** Describe what you're building; get a structured PRD file written to your project.
-- **Multi-lens, not single-shot.** Product & Scope, Architecture & Data (lite), and GTM (lite) each run as a distinct pass, then get synthesized into one document — not three documents stapled together.
-- **Works across hosts.** Ships for Claude Code, Cursor, Codex, Antigravity, and Gemini.
+<!-- GIF: assets/demo.gif -->
+
+## Install
+
+```
+# Claude Code
+/plugin marketplace add codalio/codalio-blueprint
+/plugin install codalio-blueprint@codalio-blueprint
+
+# Cursor, Codex, GitHub Copilot, Windsurf, Cline and other agents, via the skills CLI
+npx skills add codalio/codalio-blueprint
+```
+
+## What's inside
+
+- **Plan (6):** write a PRD, scope an MVP, plan go-to-market, check an existing architecture against requirements, turn a PRD into a backlog and other docs, or rebuild a PRD from existing code.
+- **Review (4):** check a change for security, performance, regression risk and missing tests before it ships.
+- **Measure (2):** score code quality against public benchmarks, and measure delivery from your git and GitHub history.
+
+See the [full list of skills](#skills).
+
+## Who it's for
+
+- **Founders building from zero.** Go from an idea to a PRD, an MVP scope and a go-to-market plan before you write code.
+- **Engineering leaders checking AI-written code.** Review it for security, regressions and test gaps, and measure its quality and your delivery.
+
+If these skills help you, please star the repo so other people can find it.
 
 ## Before / after
 
 **Before:** "I want to build an app for neighbors to lend and borrow tools instead of everyone buying their own."
 
 **After:** a full PRD — summary, target user, user stories, MVP scope (Now/Next/Later), a lite architecture overview, a lite GTM plan, and open questions — written to `docs/prd/`. See a complete sample run: [`examples/2026-08-06-toolshare-prd.md`](examples/2026-08-06-toolshare-prd.md).
-
-## Quickstart
-
-**Claude Code:**
-
-```
-/plugin marketplace add codalio/codalio-blueprint
-/plugin install codalio-blueprint@codalio-blueprint
-```
-
-**Cursor, Codex, Antigravity, Gemini:** each vendor's local-plugin/extension mechanism changes over time — see that vendor's current docs for installing a local/extension skill, then point it at this repo.
 
 ## Updating
 
@@ -35,7 +48,13 @@ New skills and skill updates land on `main` via normal PRs — nothing auto-pull
 
 Then run `/reload-plugins` to load the changes into your current session, or just start a new session — either picks up the latest `main`. Auto-update is off by default for custom marketplaces like this one; toggle it on per-plugin via `/plugin` → Marketplaces → select this marketplace → Enable auto-update, if you'd rather not run the update command yourself.
 
-**Cursor, Codex, Antigravity, Gemini:** these don't yet have one documented update command the way Claude Code does — check that vendor's current local-plugin/extension docs, or remove and re-add the local plugin/extension pointing at this repo to pick up the latest `main`.
+**Installed with the skills CLI:**
+
+```
+npx skills update
+```
+
+Add `--discover` to also install skills that were added to this repo since you installed it.
 
 ## How it works
 
