@@ -17,14 +17,16 @@ against, not just a one-paragraph angle.
 
 ## Process Flow
 
-1. **Gather context.** If the user has an existing PRD (check `docs/prd/` in
-   their project first), read it and reuse its target user, positioning, and
-   any GTM-lite section rather than re-asking. Otherwise ask for the product
-   and target user directly, one open question.
+1. **Gather context.** If the user has an existing PRD (in a coding tool,
+   check `docs/prd/` in their project first; in a chat app, use one from
+   earlier in the conversation or ask them to paste it), read it and reuse its
+   target user, positioning, and any GTM-lite section rather than re-asking.
+   Otherwise ask for the product and target user directly, one open question.
 2. **Clarifying questions.** Ask one at a time. Cover: budget/team size for
    GTM execution, whether this is paid or free/freemium, any existing
    audience or channel already in hand (an email list, a community, a prior
-   product), and target launch timeframe.
+   product), and target launch timeframe. Keep each question short and in
+   plain words; many users are founders, not engineers.
 3. **Positioning.** One sentence: "[Product] helps [target market] [achieve
    outcome] by [mechanism]." Confirm it's specific enough to guide channel
    choice — a positioning statement that could describe five other products
@@ -42,13 +44,37 @@ against, not just a one-paragraph angle.
 6. **Launch sequence.** 3-4 phases (e.g. private beta → waitlist → public
    launch → post-launch iteration), each with what happens, a rough
    timeframe, and one exit criterion that says when to move to the next phase.
-7. **Write the doc** to `docs/gtm/YYYY-MM-DD-<project-slug>-gtm-plan.md` in
-   the user's project (create `docs/gtm/` if it doesn't exist).
+7. **Write the doc.** Where it goes depends on your environment; see
+   §Coding Tool or Chat App.
 8. **Self-review.** Check positioning and channels agree on who the target
    user is, pricing matches the positioning's value claim, and every launch
    phase has a real exit criterion (not "when it feels ready").
-9. **User review gate.** Point the user to the file, ask them to review
-   before treating the plan as final. Wait for their response.
+9. **User review gate.** Point the user to the file (in a chat app: to the
+   plan above), ask them to review before treating the plan as final. Wait
+   for their response.
+
+## Coding Tool or Chat App
+
+Check once, silently, before step 1:
+
+**Are you working inside the user's own project folder, with a tool that saves
+files there (as a coding agent or IDE assistant does)?**
+
+- **Yes → coding tool.** In step 1, check `docs/prd/` for an existing PRD. In
+  step 7, write the doc to `docs/gtm/YYYY-MM-DD-<project-slug>-gtm-plan.md` in
+  the user's project (create `docs/gtm/` if it doesn't exist). Then steps 8
+  and 9 as written.
+- **No → chat app.** A private sandbox or scratch space the user can't open
+  counts as "no". In step 1, use a PRD from earlier in this conversation if
+  there is one, or ask the user to paste theirs. In step 7, do step 8's
+  self-review first, so the user sees one finished version. Then show the
+  complete plan in your reply, with the template's headings, as normal
+  formatted text rather than a code block. After it, tell the user in one or
+  two plain sentences how to keep it: copy it into Google Docs, Notion or
+  Word, or save it as a `.md` file. If you can create downloadable files, also
+  offer it as a `.md` download.
+- **In a chat app, talk like a chat app.** Don't mention file paths, folders,
+  repos or IDEs to the user.
 
 ## Output Template
 
