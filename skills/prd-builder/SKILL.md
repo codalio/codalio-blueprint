@@ -1,6 +1,6 @@
 ---
 name: prd-builder
-description: Use when the user wants to turn a product idea into a written PRD — e.g. "build/write a PRD", "product requirements doc", "help me plan my MVP", "spec out this product idea", "turn this idea into a plan/doc". Runs a product/scope lens, an architecture-lite lens, and a GTM-lite lens, then synthesizes one PRD document.
+description: Use when the user wants to turn a product idea into a written PRD, e.g. "write a PRD", "spec out my idea", "turn this idea into a plan". Covers scope, a light architecture and a light GTM plan.
 ---
 
 # PRD Builder

@@ -1,6 +1,6 @@
 ---
 name: gtm-plan
-description: Use when the user wants a full go-to-market plan — e.g. "write a GTM plan", "go-to-market strategy", "how do I launch this", "help me plan pricing and channels", "launch plan for my product". Goes deeper than the lite GTM section inside prd-builder — covers channels, pricing, and a phased launch sequence.
+description: Use when the user wants a go-to-market plan, e.g. "write a GTM plan", "how do I launch this", "help with pricing and channels". Covers positioning, ranked channels, pricing and a phased launch.
 ---
 
 # GTM Plan

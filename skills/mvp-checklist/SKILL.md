@@ -1,6 +1,6 @@
 ---
 name: mvp-checklist
-description: Use when the user wants to scope or re-scope a minimum viable product — e.g. "build an MVP checklist", "scope my MVP", "what should I cut for v1", "help me decide what's in v1 vs later", "is my MVP too big". Goes deeper than a quick Now/Next/Later list — forces an explicit cut list and v1 done-criteria.
+description: Use when the user wants to scope or cut down an MVP, e.g. "scope my MVP", "what should I cut for v1". Lists what is in v1, what is cut and why, and when v1 counts as done.
 ---
 
 # MVP Checklist

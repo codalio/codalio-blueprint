@@ -11,6 +11,15 @@ MANIFESTS=(
   "gemini-extension.json"
 )
 
+# Skills published to chat apps (Claude.ai, ChatGPT, Gemini). Claude.ai limits
+# a skill description to 200 characters, so these must stay at or under that.
+WEB_SKILLS=(
+  "prd-builder"
+  "mvp-checklist"
+  "gtm-plan"
+)
+MAX_WEB_DESCRIPTION=200
+
 fail=0
 
 for f in "${MANIFESTS[@]}"; do
@@ -49,6 +58,29 @@ for skill in skills/*/SKILL.md; do
     if (!descMatch || !descMatch[1].trim()) { console.error('$skill: empty or missing description'); process.exit(1); }
   "; then
     echo "OK: $skill"
+  else
+    fail=1
+  fi
+done
+
+for name in "${WEB_SKILLS[@]}"; do
+  skill="skills/$name/SKILL.md"
+  if [ ! -f "$skill" ]; then
+    echo "MISSING: $skill (listed in WEB_SKILLS)"
+    fail=1
+    continue
+  fi
+  if node -e "
+    const fs = require('fs');
+    const fm = (fs.readFileSync('$skill', 'utf8').match(/^---\n([\s\S]*?)\n---/) || [])[1] || '';
+    const desc = ((fm.match(/^description:\s*(.+)$/m) || [])[1] || '').trim();
+    const len = [...desc].length;
+    if (len > $MAX_WEB_DESCRIPTION) {
+      console.error('$skill: description is ' + len + ' characters; chat apps allow at most $MAX_WEB_DESCRIPTION');
+      process.exit(1);
+    }
+  "; then
+    echo "OK: $skill description fits chat apps"
   else
     fail=1
   fi
