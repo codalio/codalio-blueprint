@@ -15,6 +15,13 @@ Plan-then-review skills for coding agents. Plan what to build before you prompt,
 npx skills add codalio/codalio-blueprint
 ```
 
+## No terminal? Use it in ChatGPT or Claude
+
+The three planning skills (prd-builder, mvp-checklist and gtm-plan) also work
+in chat apps. Upload them to Claude or Gemini and get your PRD, MVP checklist
+and launch plan right in the chat. See the
+[install guide](docs/blueprint-web.md).
+
 ## What's inside
 
 - **Plan (6):** write a PRD, scope an MVP, plan go-to-market, check an existing architecture against requirements, turn a PRD into a backlog and other docs, or rebuild a PRD from existing code.
