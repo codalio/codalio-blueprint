@@ -2,7 +2,7 @@
 
 Plan-then-review skills for coding agents. Plan what to build before you prompt, then review and measure what came back.
 
-<!-- GIF: assets/demo.gif -->
+![codalio-blueprint demo](assets/demo.gif)
 
 ## Install
 
