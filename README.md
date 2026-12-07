@@ -15,7 +15,7 @@ Plan-then-review skills for coding agents. Plan what to build before you prompt,
 npx skills add codalio/codalio-blueprint
 ```
 
-## No terminal? Use it in ChatGPT or Claude
+## No terminal? Use it in Claude or Gemini
 
 The three planning skills (prd-builder, mvp-checklist and gtm-plan) also work
 in chat apps. Upload them to Claude or Gemini and get your PRD, MVP checklist
