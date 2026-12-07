@@ -43,6 +43,12 @@ If these skills help you, please star the repo so other people can find it.
 
 **After:** a full PRD — summary, target user, user stories, MVP scope (Now/Next/Later), a lite architecture overview, a lite GTM plan, and open questions — written to `docs/prd/`. See a complete sample run: [`examples/2026-08-06-toolshare-prd.md`](examples/2026-08-06-toolshare-prd.md).
 
+![prd-builder writing the ToolShare PRD](assets/demo-plan.gif)
+
+**Review:** ask "Is this secure?" in a small notes API. secure-coding finds that any signed-in user can read anyone's notes, points to the line, and shows the fix the delete route already uses.
+
+![secure-coding finding a missing ownership check](assets/demo-review.gif)
+
 ## Updating
 
 New skills and skill updates land on `main` via normal PRs — nothing auto-pulls them into an install.
@@ -75,7 +81,7 @@ The **prd-builder** skill gathers your idea, asks a few clarifying questions, th
 - **[arch-evaluation](skills/arch-evaluation/SKILL.md)** — evaluate an existing codebase's architecture/tech debt against stated requirements
 - **[doc-generation](skills/doc-generation/SKILL.md)** — turn an approved PRD into supporting docs (backlog, API contract sketch, onboarding doc)
 - **[code-to-prd](skills/code-to-prd/SKILL.md)** — reverse direction: reconstruct a PRD-style doc from an existing codebase
-- **[secure-coding](skills/secure-coding/SKILL.md)** — review a change or data-access layer for authorization and data-exposure defects before it ships
+- **[secure-coding](skills/secure-coding/SKILL.md)** — review a change or data-access layer for authorization and data-exposure defects before it ships (see above)
 - **[efficient-coding](skills/efficient-coding/SKILL.md)** — review a change for performance cost, worked in order of impact from data access down to code volume
 - **[regression-analysis](skills/regression-analysis/SKILL.md)** — trace what a change could break through its consumers, ranked by how silently each failure would happen
 - **[test-planning](skills/test-planning/SKILL.md)** — decide which tests must exist before a change ships, at which tier, and which are not worth writing
