@@ -30,7 +30,9 @@ for f in "${MANIFESTS[@]}"; do
     const isMarketplace = Array.isArray(m.plugins);
     // A marketplace entry takes its version from the plugin's plugin.json, so it needs a source instead.
     const required = isMarketplace ? ['name', 'source', 'description'] : ['name', 'version', 'description'];
-    const target = isMarketplace ? m.plugins[0] : m;
+    // In a marketplace, check this repo's own entry; other plugins listed there have their own fields.
+    const target = isMarketplace ? m.plugins.find((p) => p.name === 'codalio-blueprint') : m;
+    if (!target) { console.error('$f has no plugins entry named codalio-blueprint'); process.exit(1); }
     for (const key of required) {
       if (!target[key]) { console.error('$f missing required field: ' + key); process.exit(1); }
     }
@@ -150,9 +152,12 @@ if node -e "
   for (const f of process.argv.slice(1)) {
     if (!fs.existsSync(f)) continue;
     const m = JSON.parse(fs.readFileSync(f, 'utf8'));
-    // [label, object, needsKeywords]
+    // [label, object, needsKeywords]. In a marketplace, only this repo's own
+    // entry must match: other plugins listed there keep their own metadata.
     const targets = Array.isArray(m.plugins)
-      ? [[f, m, false], ...m.plugins.map((p, i) => [f + ' plugins[' + i + ']', p, true])]
+      ? [[f, m, false], ...m.plugins
+          .map((p, i) => [f + ' plugins[' + i + ']', p, true])
+          .filter(([, p]) => p.name === ref.name)]
       : [[f, m, f !== 'gemini-extension.json']];
     for (const [where, t, needsKeywords] of targets) {
       check(where, 'description', t.description, ref.description);
