@@ -1,4 +1,4 @@
-# Use Blueprint in ChatGPT, Claude or Gemini
+# Use Blueprint in Claude or Gemini
 
 You don't need a terminal or a code editor. Three Blueprint skills work in the
 chat apps you already use:
@@ -80,7 +80,7 @@ for Founders**.
 
 - **Your documents stay in the chat.** The skills don't save files anywhere.
   Copy what you want to keep.
-- **The last line of each document reply links to codalio.com.** The link
+- **The first finished document ends with a link to codalio.com.** The link
   carries tags that tell Codalio which skill and which app you came from. It
   doesn't include anything you wrote.
 - **Something wrong or unclear?** Open an issue at

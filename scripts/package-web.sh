@@ -16,7 +16,9 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-SKILLS=(prd-builder mvp-checklist gtm-plan)
+# shellcheck source=scripts/web-skills.sh
+source scripts/web-skills.sh
+SKILLS=("${WEB_SKILLS[@]}")
 ICON=".claude-plugin/icon.png"
 DIST="dist"
 

@@ -32,6 +32,11 @@ jobs:
 
   # docs/blueprint-web.md links to releases/latest/download/<skill>-claude.zip
   # and <skill>-gemini.zip, so every release needs these files attached.
+  # release-please creates the release as a draft (release-please-config.json:
+  # "draft", with "force-tag-creation" so the tag exists at once). This job
+  # attaches the ZIPs and only then publishes it, so the "latest" links never
+  # point at a release without them. If it fails, the release stays a draft
+  # until a manual run with the tag succeeds.
   chat-app-packages:
     needs: release-please
     if: >-
@@ -58,10 +63,14 @@ jobs:
       - name: Build the ZIPs
         run: bash scripts/package-web.sh
 
-      - name: Attach them to the release
+      # The ChatGPT package is built but not attached: Blueprint isn't listed
+      # in ChatGPT yet (see docs/blueprint-web.md).
+      - name: Attach them and publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "$TAG" \
-            dist/claude/*.zip dist/gemini/*.zip dist/chatgpt/*.zip \
-            --clobber
+          is_draft=$(gh release view "$TAG" --json isDraft --jq .isDraft)
+          gh release upload "$TAG" dist/claude/*.zip dist/gemini/*.zip --clobber
+          if [ "$is_draft" = "true" ]; then
+            gh release edit "$TAG" --draft=false --latest
+          fi
