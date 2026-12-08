@@ -35,10 +35,13 @@ plans an owner turns it on.
    [mvp-checklist](https://github.com/codalio/codalio-blueprint/releases/latest/download/mvp-checklist-claude.zip),
    [gtm-plan](https://github.com/codalio/codalio-blueprint/releases/latest/download/gtm-plan-claude.zip).
    Don't unzip them.
-2. In Claude, go to **Customize > Skills**.
-3. Click **+**, then **+ Create skill**, then **Upload a skill**.
-4. Pick one ZIP file. Upload each skill separately.
-5. Turn the skill on.
+2. In Claude, click **Plugins** in the left sidebar. In older layouts, it's
+   **Customize > Skills** instead.
+3. Click **Add**, then choose to upload. In older layouts, click **+**, then
+   **+ Create skill**, then **Upload a skill**.
+4. Pick the ZIP files. You can add several at once; older layouts take one at
+   a time.
+5. Click **Upload**, then check that each skill is turned on.
 
 On individual plans, each person uploads the skills themselves. On Team and
 Enterprise plans, skills can be shared inside your organization.
