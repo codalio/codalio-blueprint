@@ -11,6 +11,12 @@ Plan-then-review skills for coding agents. Plan what to build before you prompt,
 /plugin marketplace add codalio/codalio-blueprint
 /plugin install codalio-blueprint@codalio-blueprint
 
+# Antigravity CLI
+agy plugin install https://github.com/codalio/codalio-blueprint
+
+# Gemini CLI
+gemini extensions install https://github.com/codalio/codalio-blueprint
+
 # Cursor, Codex, GitHub Copilot, Windsurf, Cline and other agents, via the skills CLI
 npx skills add codalio/codalio-blueprint
 ```
@@ -47,6 +53,16 @@ New skills and skill updates land on `main` via normal PRs — nothing auto-pull
 ```
 
 Then run `/reload-plugins` to load the changes into your current session, or just start a new session — either picks up the latest `main`. Auto-update is off by default for custom marketplaces like this one; toggle it on per-plugin via `/plugin` → Marketplaces → select this marketplace → Enable auto-update, if you'd rather not run the update command yourself.
+
+**Antigravity CLI:** there's no update command yet. Run `agy plugin uninstall codalio-blueprint`, then the install command above.
+
+**Gemini CLI:**
+
+```
+gemini extensions update codalio-blueprint
+```
+
+Then restart Gemini CLI to load the changes.
 
 **Installed with the skills CLI:**
 
