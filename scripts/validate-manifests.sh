@@ -2,6 +2,7 @@
 set -euo pipefail
 
 MANIFESTS=(
+  "plugin.json"
   ".claude-plugin/plugin.json"
   ".claude-plugin/marketplace.json"
   ".codex-plugin/plugin.json"
@@ -20,8 +21,12 @@ for f in "${MANIFESTS[@]}"; do
   fi
   if node -e "
     const m = JSON.parse(require('fs').readFileSync('$f', 'utf8'));
-    const required = ['name', 'version', 'description'];
-    const target = Array.isArray(m.plugins) ? m.plugins[0] : m;
+    const isMarketplace = Array.isArray(m.plugins);
+    // A marketplace entry takes its version from the plugin's plugin.json, so it needs a source instead.
+    const required = isMarketplace ? ['name', 'source', 'description'] : ['name', 'version', 'description'];
+    // In a marketplace, check this repo's own entry; other plugins listed there have their own fields.
+    const target = isMarketplace ? m.plugins.find((p) => p.name === 'codalio-blueprint') : m;
+    if (!target) { console.error('$f has no plugins entry named codalio-blueprint'); process.exit(1); }
     for (const key of required) {
       if (!target[key]) { console.error('$f missing required field: ' + key); process.exit(1); }
     }
@@ -50,5 +55,108 @@ for skill in skills/*/SKILL.md; do
     fail=1
   fi
 done
+
+# Versions: every manifest must match .release-please-manifest.json, and
+# release-please must be set up to bump each one on the next release.
+if node -e "
+  const fs = require('fs');
+  const manifests = process.argv.slice(1);
+  const expected = JSON.parse(fs.readFileSync('.release-please-manifest.json', 'utf8'))['.'];
+  const config = JSON.parse(fs.readFileSync('release-please-config.json', 'utf8'));
+  const bumped = new Set((config.packages['.']['extra-files'] || [])
+    .filter((e) => e.type === 'json' && e.jsonpath === '\$.version')
+    .map((e) => e.path));
+  let bad = false;
+  for (const f of manifests) {
+    if (!fs.existsSync(f)) continue;
+    const m = JSON.parse(fs.readFileSync(f, 'utf8'));
+    if (Array.isArray(m.plugins)) {
+      // Claude Code docs: don't set version in both plugin.json and the marketplace entry.
+      m.plugins.forEach((p, i) => {
+        if (p.version !== undefined) {
+          console.error(f + ': plugins[' + i + '] sets version \"' + p.version + '\". Remove it: the version comes from .claude-plugin/plugin.json.');
+          bad = true;
+        }
+      });
+      continue;
+    }
+    if (m.version !== expected) {
+      console.error(f + ': version is \"' + m.version + '\" but .release-please-manifest.json says \"' + expected + '\"');
+      bad = true;
+    }
+    if (!bumped.has(f)) {
+      console.error(f + ': not in release-please-config.json extra-files with jsonpath \$.version, so releases will not bump it');
+      bad = true;
+    }
+  }
+  if (bad) process.exit(1);
+  console.log('OK: all manifest versions are ' + expected);
+" "${MANIFESTS[@]}"; then
+  :
+else
+  fail=1
+fi
+
+# Metadata: description, keywords and marketplace tags must be identical
+# everywhere they appear, so they can't drift. .claude-plugin/plugin.json is
+# the reference. gemini-extension.json has no keywords field.
+if node -e "
+  const fs = require('fs');
+  const ref = JSON.parse(fs.readFileSync('.claude-plugin/plugin.json', 'utf8'));
+  const refKw = JSON.stringify(ref.keywords);
+  let bad = false;
+  const check = (where, field, value, expected) => {
+    if (JSON.stringify(value) !== JSON.stringify(expected)) {
+      console.error(where + ': ' + field + ' differs from .claude-plugin/plugin.json');
+      bad = true;
+    }
+  };
+  for (const f of process.argv.slice(1)) {
+    if (!fs.existsSync(f)) continue;
+    const m = JSON.parse(fs.readFileSync(f, 'utf8'));
+    // [label, object, needsKeywords]. In a marketplace, only this repo's own
+    // entry must match: other plugins listed there keep their own metadata.
+    const targets = Array.isArray(m.plugins)
+      ? [[f, m, false], ...m.plugins
+          .map((p, i) => [f + ' plugins[' + i + ']', p, true])
+          .filter(([, p]) => p.name === ref.name)]
+      : [[f, m, f !== 'gemini-extension.json']];
+    for (const [where, t, needsKeywords] of targets) {
+      check(where, 'description', t.description, ref.description);
+      if (needsKeywords || t.keywords !== undefined) check(where, 'keywords', t.keywords, ref.keywords);
+      if (t.tags !== undefined) check(where, 'tags', t.tags, ref.keywords);
+    }
+  }
+  if (bad) process.exit(1);
+  console.log('OK: description and keywords match across manifests');
+" "${MANIFESTS[@]}"; then
+  :
+else
+  fail=1
+fi
+
+# Root plugin.json follows the Agent Plugins spec 1.0.0
+# (https://agent-plugins.org/specification): exact $schema, closed field set,
+# no skills field (skills are found in skills/ automatically).
+if node -e "
+  const fs = require('fs');
+  const m = JSON.parse(fs.readFileSync('plugin.json', 'utf8'));
+  const SCHEMA = 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json';
+  const allowed = ['\$schema', 'name', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords', 'extensions'];
+  let bad = false;
+  const err = (msg) => { console.error('plugin.json: ' + msg); bad = true; };
+  if (m['\$schema'] !== SCHEMA) err('\$schema must be ' + SCHEMA);
+  if (!/^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\$/.test(m.name || '') || m.name.length > 64) err('invalid name');
+  for (const k of Object.keys(m)) if (!allowed.includes(k)) err('field \"' + k + '\" is not allowed by the Agent Plugins spec');
+  if (m.author !== undefined) {
+    for (const k of Object.keys(m.author)) if (!['name', 'email', 'url'].includes(k)) err('author.' + k + ' is not allowed');
+  }
+  if (bad) process.exit(1);
+  console.log('OK: plugin.json follows Agent Plugins 1.0.0');
+"; then
+  :
+else
+  fail=1
+fi
 
 exit $fail
