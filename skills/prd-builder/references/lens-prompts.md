@@ -68,7 +68,8 @@ full GTM plan. No preamble, no meta-commentary about the process.
 ## Output Template
 
 The synthesis step (SKILL.md step 4) merges all three lens outputs into this
-template and writes it to `docs/prd/YYYY-MM-DD-<project-slug>-prd.md`:
+template. Step 5 then writes it to `docs/prd/YYYY-MM-DD-<project-slug>-prd.md`
+or, in a chat app, shows it in the chat (see SKILL.md §Where the PRD Goes):
 
 ```markdown
 # <Project Name> — Product Requirements Document

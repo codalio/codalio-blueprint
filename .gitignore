@@ -1,5 +1,9 @@
 # internal planning docs
-docs/
+docs/*
+!docs/blueprint-web.md
+
+# build output from scripts/package-web.sh
+dist/
 
 # node
 node_modules/

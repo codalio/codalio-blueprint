@@ -4,6 +4,13 @@ on:
   push:
     branches:
       - main
+  # Rebuild and re-attach the chat-app ZIPs to a release that already exists,
+  # for example if the upload failed. The tag must contain scripts/package-web.sh.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to attach the chat-app ZIPs to, e.g. v0.6.0
+        required: true
 
 permissions:
   contents: write
@@ -11,9 +18,59 @@ permissions:
 
 jobs:
   release-please:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
       - uses: googleapis/release-please-action@v4
+        id: release
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+  # docs/blueprint-web.md links to releases/latest/download/<skill>-claude.zip
+  # and <skill>-gemini.zip, so every release needs these files attached.
+  # release-please creates the release as a draft (release-please-config.json:
+  # "draft", with "force-tag-creation" so the tag exists at once). This job
+  # attaches the ZIPs and only then publishes it, so the "latest" links never
+  # point at a release without them. If it fails, the release stays a draft
+  # until a manual run with the tag succeeds.
+  chat-app-packages:
+    needs: release-please
+    if: >-
+      !cancelled() && (
+        needs.release-please.outputs.release_created == 'true' ||
+        github.event_name == 'workflow_dispatch'
+      )
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || needs.release-please.outputs.tag_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Check the tag matches plugin.json
+        run: |
+          version=$(node -p "require('./plugin.json').version")
+          if [ "v$version" != "$TAG" ]; then
+            echo "plugin.json says $version but the tag is $TAG" >&2
+            exit 1
+          fi
+
+      - name: Build the ZIPs
+        run: bash scripts/package-web.sh
+
+      # The ChatGPT package is built but not attached: Blueprint isn't listed
+      # in ChatGPT yet (see docs/blueprint-web.md).
+      - name: Attach them and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          is_draft=$(gh release view "$TAG" --json isDraft --jq .isDraft)
+          gh release upload "$TAG" dist/claude/*.zip dist/gemini/*.zip --clobber
+          if [ "$is_draft" = "true" ]; then
+            gh release edit "$TAG" --draft=false --latest
+          fi

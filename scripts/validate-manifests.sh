@@ -11,6 +11,12 @@ MANIFESTS=(
   "gemini-extension.json"
 )
 
+# Skills published to chat apps, shared with package-web.sh. Claude.ai limits
+# a skill description to 200 characters, so these must stay at or under that.
+# shellcheck source=scripts/web-skills.sh
+source "$(dirname "${BASH_SOURCE[0]}")/web-skills.sh"
+MAX_WEB_DESCRIPTION=200
+
 fail=0
 
 for f in "${MANIFESTS[@]}"; do
@@ -51,6 +57,38 @@ for skill in skills/*/SKILL.md; do
     if (!descMatch || !descMatch[1].trim()) { console.error('$skill: empty or missing description'); process.exit(1); }
   "; then
     echo "OK: $skill"
+  else
+    fail=1
+  fi
+done
+
+for name in "${WEB_SKILLS[@]}"; do
+  skill="skills/$name/SKILL.md"
+  if [ ! -f "$skill" ]; then
+    echo "MISSING: $skill (listed in WEB_SKILLS)"
+    fail=1
+    continue
+  fi
+  if node -e "
+    const fs = require('fs');
+    const fm = (fs.readFileSync('$skill', 'utf8').match(/^---\n([\s\S]*?)\n---/) || [])[1] || '';
+    const lines = fm.split('\n');
+    const i = lines.findIndex((l) => /^description:/.test(l));
+    let desc = i < 0 ? '' : lines[i].replace(/^description:/, '').trim();
+    // Only a one-line value is counted correctly: a block scalar (>, |) or a
+    // value that wraps onto indented lines would hide its real length.
+    if (/^[>|]/.test(desc) || (i >= 0 && /^\s+\S/.test(lines[i + 1] || ''))) {
+      console.error('$skill: description must be a single line, not a block or multi-line value');
+      process.exit(1);
+    }
+    if (/^(['\"]).*\1$/.test(desc)) desc = desc.slice(1, -1);
+    const len = [...desc].length;
+    if (len > $MAX_WEB_DESCRIPTION) {
+      console.error('$skill: description is ' + len + ' characters; chat apps allow at most $MAX_WEB_DESCRIPTION');
+      process.exit(1);
+    }
+  "; then
+    echo "OK: $skill description fits chat apps"
   else
     fail=1
   fi
