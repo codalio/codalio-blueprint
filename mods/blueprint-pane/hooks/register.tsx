@@ -1,13 +1,43 @@
 import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
 
-import type { Doc, Progress, Ui, View } from '../types'
+import type { Doc, FoundersApp, Progress, Ui, View } from '../types'
 import { DEMO_DOCS, DEMO_PREFIX, DEMO_PROGRESS } from './demo'
+import { FOUNDERS_APP_HTML } from './founders-app'
 
 const PANE = 'blueprint-pane'
 const TITLE = 'Blueprint'
 // For people who don't use Claude Code: the planning skills in the Claude and Gemini chat apps.
 const CHAT_GUIDE = 'https://github.com/codalio/codalio-blueprint/blob/main/docs/blueprint-web.md'
+
+// Blueprint for Founders: the planning flow as a web app. The pane publishes a
+// private copy into the person's own Claude account through Claude's artifacts
+// service, which Claude Code reaches as this MCP server.
+const ARTIFACTS = 'claude-artifacts'
+const APP_TITLE = 'Blueprint for Founders'
+const APP_STORE_KEY = 'foundersApp'
+// What the app's page asks of Claude: answers from Claude, file downloads, speech to text.
+const APP_CAPABILITIES = { sample: {}, downloads: {}, dictation: {} }
+/** A short fingerprint of the app page, so the pane can tell when a newer one ships. */
+const APP_BUILD = (() => {
+  let h = 0x811c9dc5
+  for (let i = 0; i < FOUNDERS_APP_HTML.length; i++) h = Math.imul(h ^ FOUNDERS_APP_HTML.charCodeAt(i), 0x01000193)
+  return (h >>> 0).toString(16)
+})()
+const NO_APP: FoundersApp = { busy: false }
+
+type ToolResult = { content: { type: string; text?: string }[]; isError: boolean }
+/** The text of an MCP result, and the named fields it reports ("slug", "version", ...). */
+function readResult(r: ToolResult): { text: string; field: (name: string) => string | undefined } {
+  const text = r.content.map(b => b.text ?? '').join('\n')
+  const field = (name: string) => (text.match(new RegExp(`"${name}"\\s*:\\s*"([^"]+)"`)) || [])[1]
+  return { text, field }
+}
+/** Arguments that say who an artifact is already shared with, as the service asks on a republish. */
+function sharedArgs(read: string | undefined, title: string | undefined): Record<string, string> {
+  if (!read || read === 'owner') return {}
+  return read === 'public' && title ? { shared_live: read, artifact_title: title } : { shared_live: read }
+}
 const PLAIN = ' Explain the result in plain words for someone who is not a developer.'
 const CLICK = ' Ask each question with the AskUserQuestion tool so I can click an answer.'
 
@@ -50,6 +80,7 @@ const HOME: Ui = { view: 'home', scope: 'changes', checks: [...REVIEW_SKILLS] }
 const progress = atom({ plugin: 'blueprint-pane', key: 'progress' } as const, EMPTY, { shape: 'progress-1' })
 const ui = atom({ plugin: 'blueprint-pane', key: 'ui' } as const, HOME, { shape: 'ui-1' })
 const docs = atom({ plugin: 'blueprint-pane', key: 'docs' } as const, [] as Doc[], { shape: 'docs-1' })
+const app = atom({ plugin: 'blueprint-pane', key: 'app' } as const, NO_APP, { shape: 'app-1' })
 
 /** "codalio-blueprint:prd-builder" -> "prd-builder"; undefined if it isn't a Blueprint skill. */
 function blueprintSkill(name: string): string | undefined {
@@ -113,6 +144,11 @@ export const register: Register = on => {
     }
     found.sort((a, b) => b.mtimeMs - a.mtimeMs)
     await update($, docs, () => found.slice(0, 30))
+    // The person's own Blueprint for Founders app, kept across sessions.
+    const saved = (await $.store.get(APP_STORE_KEY).catch(() => undefined)) as Partial<FoundersApp> | undefined
+    if (saved && typeof saved.url === 'string' && typeof saved.slug === 'string') {
+      await update($, app, () => ({ url: saved.url, slug: saved.slug, build: typeof saved.build === 'string' ? saved.build : undefined, busy: false }))
+    }
     return next(e)
   })
 
@@ -182,10 +218,48 @@ export const register: Register = on => {
     const p = await read($, progress)
     const u = await read($, ui)
     const d = await read($, docs)
+    const a = await read($, app)
     const go = (view: View, extra: Partial<Ui> = {}) => update($, ui, old => ({ ...old, ...extra, view }))
     // A press that runs a skill: sent as the person's own request, since they pressed it.
     const run = (text: string, label: string) => $.prompt.submit({ text, consent: `Pressed "${label}" in the Blueprint pane` })
     const step = nextStep(p, d)
+
+    // Publish (or update) the person's own copy of Blueprint for Founders.
+    const publishApp = async () => {
+      if (a.busy) return
+      await update($, app, old => ({ ...old, busy: true, error: undefined }))
+      try {
+        const conn = await $.mcp.connect(ARTIFACTS)
+        if (!conn.isConnected) throw new Error(`Claude Code can't reach Claude's artifacts service here (${conn.message}). Sign in to Claude Code with your Claude account, then try again.`)
+        const server = conn.server
+        // An update republishes the same app, so its link stays the same.
+        let existing: { slug: string; version: string; read?: string; title?: string } | undefined
+        if (a.slug) {
+          const got = await $.mcp.call(server, 'get_artifact', { slug: a.slug }).catch(() => undefined)
+          const info = got && !got.isError ? readResult(got) : undefined
+          const version = info?.field('version')
+          if (info && version) existing = { slug: a.slug, version, read: info.field('read'), title: info.field('title') }
+        }
+        const shared = sharedArgs(existing?.read, existing?.title)
+        const pub = await $.mcp.call(server, 'publish_version', existing
+          ? { slug: existing.slug, base_version: existing.version, content: FOUNDERS_APP_HTML, ...shared }
+          : { title: APP_TITLE, icon: 'checklist', content: FOUNDERS_APP_HTML })
+        const out = readResult(pub)
+        const slug = out.field('slug') ?? existing?.slug
+        const version = out.field('version')
+        const url = out.field('url')
+        if (pub.isError || !slug || !version || !url) throw new Error(`Publishing the app didn't work: ${out.text.slice(0, 300)}`)
+        const dec = await $.mcp.call(server, 'declare_capabilities', { slug, base_version: version, capabilities: APP_CAPABILITIES, ...shared })
+        if (dec.isError) throw new Error(`The app was published but couldn't be given what it needs to run: ${readResult(dec).text.slice(0, 300)}`)
+        const saved: FoundersApp = { url, slug, build: APP_BUILD, busy: false }
+        // Kept across sessions; if saving fails, the link still works for this session.
+        await $.store.set(APP_STORE_KEY, { url, slug, build: APP_BUILD }).catch(() => undefined)
+        await update($, app, () => saved)
+        $.ui.toast(existing ? 'Your Blueprint for Founders app is up to date.' : 'Your Blueprint for Founders app is ready. Open it from the pane.')
+      } catch (err) {
+        await update($, app, old => ({ ...old, busy: false, error: err instanceof Error ? err.message : String(err) }))
+      }
+    }
 
     const nav = (
       <Box gap={1} flexWrap="wrap">
@@ -235,6 +309,23 @@ export const register: Register = on => {
           {card('plan', 'Plan an idea', 'Idea to PRD, version 1 scope and a launch plan', 0)}
           {card('check', 'Check my code', 'Safety, speed, tests, and what a change could break', 1)}
           {card('measure', 'Measure progress', 'Code quality score and delivery report', 2)}
+          <Box flexDirection="column" borderStyle="round" paddingX={1}>
+            <Text bold>{APP_TITLE}</Text>
+            <Text dimColor>The planning flow as a web app in your own Claude account: idea, questions, PRD, version 1 scope and launch plan. Use it on claude.ai or your phone, and share it if you like.</Text>
+            {a.url ? (
+              <Box gap={2} flexWrap="wrap" marginTop={1}>
+                <Link href={a.url} label="Open my app" />
+                {a.build !== APP_BUILD ? (
+                  <Button key="app:update" onPress={publishApp}>{a.busy ? 'Updating…' : 'Update my copy'}</Button>
+                ) : null}
+              </Box>
+            ) : (
+              <Box marginTop={1}>
+                <Button key="app:create" variant="primary" onPress={publishApp}>{a.busy ? 'Creating your app…' : 'Create my app'}</Button>
+              </Box>
+            )}
+            {a.error ? <Text color="red">{a.error}</Text> : null}
+          </Box>
           <Box gap={1} flexWrap="wrap">
             <Text dimColor>Not using Claude Code?</Text>
             <Link href={CHAT_GUIDE} label="Use Blueprint in the Claude or Gemini chat apps" />

@@ -27,6 +27,27 @@ It doesn't work on claude.ai or in the Claude chat apps. For those, see
 
 Pressing a button sends the request for you, as if you had typed it.
 
+### Your own Blueprint for Founders app
+
+Home also has a **Blueprint for Founders** card. Press **Create my app** and
+the pane publishes the planning flow as a web app in your own Claude account:
+type or say an idea, answer a few questions by clicking, and get a PRD, a
+version 1 scope and a launch plan you can copy or download. It runs on
+claude.ai and in the Claude apps, including on your phone, so it also works
+for people on your team who don't use Claude Code.
+
+- The app is **private to you** until you share it from its page on
+  claude.ai.
+- After it's created, the card shows **Open my app**. The pane remembers your
+  link, so you get the same app next time.
+- When a newer version of the pane ships with changes to the app, the card
+  also shows **Update my copy**. Updating keeps the same link.
+- The app follows the same instructions as the prd-builder, mvp-checklist and
+  gtm-plan skills.
+- Creating it needs Claude Code signed in with your Claude account. If the
+  card says it can't reach Claude's artifacts service, see
+  [Something wrong?](#something-wrong)
+
 ## Before you start
 
 - **Use Claude Code.** The pane works in the Claude desktop app's **Code**
@@ -133,8 +154,14 @@ this** starts that skill for real, on your own project.
 
 - It reads the file names in your project's `docs/` folder, and a document's
   text when you open it.
-- It sends nothing anywhere by itself. A button press sends a request to
-  Claude in your session, the same as typing it.
+- A button press sends a request to Claude in your session, the same as
+  typing it.
+- **Create my app** and **Update my copy** send the Blueprint for Founders
+  page to Claude's artifacts service, which publishes it in your own Claude
+  account, private to you. The page holds no data from your project. The
+  pane remembers the app's link on this computer.
+- When you use the app, it asks Claude through your own Claude account, the
+  same as a chat would.
 - It notes which Blueprint skills ran and whether code changed, to suggest the
   next step. That record lasts for the session only.
 
@@ -177,6 +204,12 @@ marketplace. Then quit the app completely and open it again.
   copy of the pane is loaded: an uploaded ZIP, or a development copy started
   with `--plugin-dir` or `CLAUDE_CODE_PLUGIN_DIRS`. Remove the other copy and
   start a new session.
+- **Create my app says it can't reach Claude's artifacts service.** Creating
+  the app needs Claude Code signed in with a Claude account, where Claude can
+  publish artifacts. Run `/login` to check how you're signed in. If it still
+  isn't available in your setup, use the planning skills in the Claude or
+  Gemini chat apps instead: see
+  [Use Blueprint in Claude or Gemini](../../docs/blueprint-web.md).
 - **A button starts a skill that isn't there.** Install the codalio-blueprint
   plugin as well, then start a new session.
 
@@ -184,6 +217,18 @@ marketplace. Then quit the app completely and open it again.
 
 The pane's code is `hooks/register.tsx`, with the sample data in
 `hooks/demo.ts` and the types of the values it keeps in `types/index.d.ts`.
+
+The Blueprint for Founders app is `app/template.html`.
+`scripts/build-founders-app.mjs` bakes the prd-builder, mvp-checklist and
+gtm-plan skill text into it and writes `hooks/founders-app.ts`, the page the
+pane publishes. Don't edit that file by hand. After changing the template or
+those skills, run:
+
+```
+node scripts/build-founders-app.mjs
+```
+
+`bash scripts/validate-manifests.sh` fails if you forget.
 
 ```
 claude --plugin-dir mods/blueprint-pane      # run your copy in a session

@@ -170,6 +170,12 @@ else
   fail=1
 fi
 
+# The Blueprint pane publishes the Blueprint for Founders app with the skill
+# text baked in. It must be rebuilt whenever those skills or its template change.
+if [ -f scripts/build-founders-app.mjs ]; then
+  node scripts/build-founders-app.mjs --check || fail=1
+fi
+
 # Metadata: description, keywords and marketplace tags must be identical
 # everywhere they appear, so they can't drift. .claude-plugin/plugin.json is
 # the reference. gemini-extension.json has no keywords field.

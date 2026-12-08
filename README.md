@@ -42,7 +42,9 @@ installing the skills as above:
 ```
 
 Type `/blueprint` to open it, or `/blueprint demo` to see it filled with
-sample data. The [Blueprint pane guide](mods/blueprint-pane/README.md) has the
+sample data. Its **Create my app** button also publishes **Blueprint for
+Founders**, the planning flow as a web app, in your own Claude account, so you
+can use it on claude.ai and your phone and share it with your team. The [Blueprint pane guide](mods/blueprint-pane/README.md) has the
 desktop app steps and fixes for common problems.
 
 ## What's inside

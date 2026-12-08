@@ -143,3 +143,50 @@ test('/blueprint demo fills the pane with sample data, and demo off clears it', 
   expect((await ui.find({ type: 'Button', key: 'nav:docs' }))?.text).toBe('Documents')
   await ui.unmount()
 })
+
+/** Stands in for Claude's artifacts service; returns the calls the pane made. */
+function artifacts(on: OnT, opts: { connected?: boolean; existing?: boolean } = {}) {
+  const calls: { tool: string; args: Record<string, unknown> }[] = []
+  const reply = (o: object) => ({ value: { content: [{ type: 'text', text: JSON.stringify(o) }], isError: false } })
+  on('mcp.connect', (_, e) => (opts.connected === false
+    ? { value: { isConnected: false, reason: 'not-found', message: 'no such server' } }
+    : { value: { isConnected: true, server: e.server } }) as never)
+  on('mcp.call', (_, e) => {
+    calls.push({ tool: e.tool, args: e.args })
+    if (e.tool === 'get_artifact') return (opts.existing ? reply({ slug: 'app-1', version: 'v1', read: 'owner', title: 'Blueprint for Founders' }) : { value: { content: [{ type: 'text', text: 'not found' }], isError: true } }) as never
+    if (e.tool === 'publish_version') return reply({ slug: 'app-1', version: 'v2', url: 'https://claude.ai/artifact/APP1', read: 'owner' }) as never
+    if (e.tool === 'declare_capabilities') return reply({ slug: 'app-1', version: 'v3' }) as never
+    return { value: { content: [], isError: true } } as never
+  })
+  return calls
+}
+
+test('Create my app publishes a private copy with what the page needs, then offers Open my app', async ($, on) => {
+  engine(on)
+  const calls = artifacts(on)
+  await start($)
+  const ui = await mount($, 'desktop')
+  await ui.press({ key: 'app:create' })
+  const pub = calls.find(c => c.tool === 'publish_version')!
+  expect(pub.args.title).toBe('Blueprint for Founders')
+  expect(String(pub.args.content)).toMatch(/<!DOCTYPE html>/i)
+  expect(pub.args.slug).toBeUndefined()
+  const dec = calls.find(c => c.tool === 'declare_capabilities')!
+  expect(dec.args).toMatchObject({ slug: 'app-1', base_version: 'v2', capabilities: { sample: {}, downloads: {}, dictation: {} } })
+  expect(await ui.find({ type: 'Text', text: /didn't work|couldn't/ })).toBeUndefined()
+  expect((await ui.find({ type: 'Link', key: undefined, text: /Open my app/ }) as { props?: { href?: string } } | undefined)?.props?.href).toBe('https://claude.ai/artifact/APP1')
+  expect(await ui.find({ type: 'Button', key: 'app:create' })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('without the artifacts service the pane says why, and keeps the button', async ($, on) => {
+  engine(on)
+  const calls = artifacts(on, { connected: false })
+  await start($)
+  const ui = await mount($, 'desktop')
+  await ui.press({ key: 'app:create' })
+  expect(calls.length).toBe(0)
+  expect((await ui.find({ type: 'Text', text: /artifacts service/ }))?.text).toBeDefined()
+  expect(await ui.find({ type: 'Button', key: 'app:create' })).toBeDefined()
+  await ui.unmount()
+})

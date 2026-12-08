@@ -31,12 +31,25 @@ export type Doc = {
   text?: string
 }
 
+/** The person's own copy of the Blueprint for Founders web app. */
+export type FoundersApp = {
+  /** Its claude.ai link, once published. */
+  url?: string
+  slug?: string
+  /** Fingerprint of the page it was published from; a different one means an update is available. */
+  build?: string
+  busy: boolean
+  /** Why the last publish failed, in plain words. */
+  error?: string
+}
+
 declare module 'claude-code' {
   interface PluginState {
     'blueprint-pane': {
       progress: Shaped<Progress>
       ui: Shaped<Ui>
       docs: Shaped<Doc[]>
+      app: Shaped<FoundersApp>
     }
   }
 }

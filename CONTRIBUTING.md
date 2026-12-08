@@ -23,6 +23,12 @@ opening a PR, run `claude plugin validate mods/blueprint-pane` and
 `claude plugin test mods/blueprint-pane`, and try `/blueprint demo` in a
 session. A change to the pane goes in its own PR, like a skill change.
 
+The pane also publishes the **Blueprint for Founders** web app, which bakes in
+the text of the prd-builder, mvp-checklist and gtm-plan skills. If you change
+one of those skills, run `node scripts/build-founders-app.mjs` and commit the
+updated `mods/blueprint-pane/hooks/founders-app.ts` in the same PR.
+`bash scripts/validate-manifests.sh` tells you when it's needed.
+
 ## Reporting issues
 
 Open a GitHub issue with what you expected vs. what happened. For skill-behavior issues, include which host (Claude Code, Cursor, Codex, Antigravity, Gemini) you ran it in. For the Blueprint pane, include your Claude Code version (`claude --version`) and whether you used the terminal, the desktop app or VS Code.

@@ -21,6 +21,10 @@ apply to any edit made here.
   `.claude-plugin/marketplace.json`. It runs the skills; it holds no skill
   content. Its version follows the release version, and
   `scripts/validate-manifests.sh` checks that.
+- **Blueprint for Founders app:** the pane publishes a web app built from
+  `mods/blueprint-pane/app/template.html` with the prd-builder, mvp-checklist
+  and gtm-plan skill text baked in. `scripts/build-founders-app.mjs` writes it
+  to `mods/blueprint-pane/hooks/founders-app.ts`; never edit that file by hand.
 - The plugin manifests are listed in `scripts/validate-manifests.sh`. They
   must share one version, description and keyword list. The script fails if
   they drift.
@@ -41,6 +45,10 @@ apply to any edit made here.
   part of a skill's `SKILL.md` or its `references/` files, read all of them
   end to end.
 - **Run `bash scripts/validate-manifests.sh`** before opening a PR.
+- **After changing prd-builder, mvp-checklist, gtm-plan, the README's
+  "Before" example, `examples/2026-08-06-toolshare-prd.md` or the app
+  template,** run `node scripts/build-founders-app.mjs` and commit the result.
+  The validator fails otherwise.
 - **After changing a mod,** run `claude plugin validate mods/<name>` and
   `claude plugin test mods/<name>`. Keep it drawable on older Claude Code: a
   `Button` there holds only text, so put boxes and borders around a button,
