@@ -306,7 +306,7 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Button, Input, Link, Markdown, Select, Text } = $.ui.resolve(e)
+    const { Box, Button, Input, Link, Markdown, Progress, Select, Text } = $.ui.resolve(e)
     try {
     const p = await read($, progress)
     const u = await read($, ui)
@@ -362,82 +362,128 @@ export const register: Register = on => {
       }
     }
 
-    // ---- Building blocks. A Button holds only text on older Claude Code, so
-    // every fill and border sits on a Box around the Button, never inside it.
-
-    /** The main action of a section: white text on Codalio purple. */
-    const primary = (key: string, label: string, onPress: () => unknown, opts: { hotkey?: string; autoFocus?: true } = {}) => (
-      <Box key={`wrap:${key}`} backgroundColor={C.purpleDeep} paddingX={1} alignSelf="flex-start">
-        <Button key={key} variant="primary" hotkey={opts.hotkey} autoFocus={opts.autoFocus} onPress={onPress}><Text color={C.white} bold>{label}</Text></Button>
+    // ---- Building blocks. On every surface a Button is drawn as a card: it
+    // holds a Box that carries Codalio's colors, so a desktop draws our purple
+    // button, not its own grey one inside a purple frame. A Claude Code too old
+    // to draw a card falls back to the simple view at the end of this file.
+    // Keys are shown only in the terminal, where they are the way to press.
+    const T = e.surface === 'terminal'
+    const hk = (k?: string) => (T ? k : undefined)
+    /** A Button whose look is the Box inside it. */
+    const press = (key: string, label: string, onPress: () => unknown, look: RenderChildren, opts: { hotkey?: string; autoFocus?: true } = {}) => (
+      <Box key={`wrap:${key}`} alignSelf="flex-start">
+        <Button key={key} plain label={label} hotkey={hk(opts.hotkey)} autoFocus={opts.autoFocus} onPress={onPress}>{look}</Button>
       </Box>
     )
-    /** Any other action: the theme's own text color in a purple outline. */
-    const secondary = (key: string, label: string, onPress: () => unknown, hotkey?: string) => (
-      <Box key={`wrap:${key}`} borderStyle="round" borderColor={C.purple} paddingX={1} alignSelf="flex-start">
-        <Button key={key} hotkey={hotkey} onPress={onPress}><Text bold>{label}</Text></Button>
+    /** The main action of a section: white text on Codalio purple. */
+    const primary = (key: string, label: string, onPress: () => unknown, opts: { hotkey?: string; autoFocus?: true } = {}) =>
+      press(key, label, onPress, (
+        <Box backgroundColor={C.purpleDeep} paddingX="md" paddingY="xs">
+          <Text color={C.white} weight="semibold">{label}</Text>
+        </Box>
+      ), opts)
+    /** Any other action: a purple outline. */
+    const secondary = (key: string, label: string, onPress: () => unknown, hotkey?: string) =>
+      press(key, label, onPress, (
+        <Box borderStyle="round" borderColor={C.purple} paddingX="md">
+          <Text weight="semibold">{label}</Text>
+        </Box>
+      ), { hotkey })
+    /** A quiet text action: purple words, no frame. */
+    const textLink = (key: string, label: string, onPress: () => unknown, hotkey?: string) =>
+      press(key, label, onPress, <Box><Text color={C.purple} weight="semibold">{label}</Text></Box>, { hotkey })
+    /** A card. `accent` gives it the purple border; others stay quiet. */
+    const card = (key: string, content: RenderChildren, accent = false) => (
+      <Box key={`card:${key}`} flexDirection="column" borderStyle="round" borderColor={accent ? C.purple : undefined} borderDimColor={accent ? undefined : true} paddingX="md" paddingY="sm" gap="md">
+        {content}
       </Box>
+    )
+    /** A small purple label over a group: NEXT STEP, YOUR PLAN. */
+    const eyebrow = (text: string, color: string = C.purple) => <Text size="caption" weight="semibold" color={color}>{text.toUpperCase()}</Text>
+    /** A colored tag. */
+    const pill = (text: string, fill: string, ink: string) => (
+      <Box backgroundColor={fill} paddingX={1}><Text size="caption" weight="semibold" color={ink}>{text}</Text></Box>
     )
     /** A tab's title and the one line that says what it is for. */
-    const heading = (title: string, line: string) => (
-      <Box flexDirection="column">
-        <Text bold>{title}</Text>
-        <Text>{line}</Text>
+    const heading = (title: string, about: string) => (
+      <Box flexDirection="column" gap="xs">
+        <Text size="title" weight="semibold">{title}</Text>
+        <Text dimColor>{about}</Text>
       </Box>
+    )
+    /** A progress bar in Codalio purple. */
+    const meter = (label: string, part: number, whole: number, note: string) => (
+      <Progress label={label} value={part} max={Math.max(whole, 1)} valueText={note} color={C.purple} />
     )
     /** Not started, working on it, or done. */
     const state = (done: boolean, running: boolean) => (running
-      ? <Text color="warning" bold>● Working on it…</Text>
-      : done ? <Text color="success" bold>✓ Done</Text> : <Text dimColor>○ Not started</Text>)
+      ? <Text color="warning" weight="semibold">● Working on it…</Text>
+      : done ? <Text color="success" weight="semibold">✓ Done</Text> : <Text dimColor>○ Not started</Text>)
+    /** Left and right ends of one line. */
+    const line = (key: string, left: RenderChildren, right: RenderChildren) => (
+      <Box key={`line:${key}`} justifyContent="space-between" alignItems="center" gap="md" flexWrap="wrap">
+        <Box gap="sm" alignItems="center">{left}</Box>
+        <Box gap="sm" alignItems="center">{right}</Box>
+      </Box>
+    )
     /** A section that opens on a press, for detail most people can skip. */
     const expander = (id: string, label: string, content: RenderChildren) => {
       const open = u.open.includes(id)
       return (
-        <Box key={`more:${id}`} flexDirection="column">
-          <Button key={`toggle:${id}`} plain onPress={() => update($, ui, old => ({ ...old, open: open ? old.open.filter(x => x !== id) : [...old.open, id] }))}>
-            <Text bold>{`${open ? '▾' : '▸'} ${label}`}</Text>
-          </Button>
-          {open ? <Box flexDirection="column" paddingLeft={2} gap={1}>{content}</Box> : null}
+        <Box key={`more:${id}`} flexDirection="column" gap="sm">
+          {press(`toggle:${id}`, label, () => update($, ui, old => ({ ...old, open: open ? old.open.filter(x => x !== id) : [...old.open, id] })), (
+            <Box gap="xs">
+              <Text color={C.purple} weight="semibold">{open ? '▾' : '▸'}</Text>
+              <Text weight="semibold">{label}</Text>
+            </Box>
+          ))}
+          {open ? <Box flexDirection="column" paddingLeft="md" gap="sm">{content}</Box> : null}
         </Box>
       )
     }
-    /** A skill as a row: the button, then what it does. */
-    const skillRow = (s: string) => (
-      <Box key={`row:${s}`} flexDirection="column">
-        <Button key={`run:${s}`} onPress={() => runSkill(s)}>
-          <Text bold color={p.status[s] === 'running' ? 'warning' : undefined}>{`${mark(p, s)} ${SKILLS[s]!.label}`}</Text>
+    /** A clickable row: a title, a line under it, and something on the right. */
+    const row = (key: string, label: string, onPress: () => unknown, title: RenderChildren, under?: string, right?: RenderChildren) => (
+      <Box key={`row:${key}`} flexDirection="column">
+        <Button key={key} plain label={label} onPress={onPress}>
+          <Box justifyContent="space-between" gap="md" paddingY="xs">
+            <Box flexDirection="column" flexShrink={1}>
+              {title}
+              {under ? <Text size="footnote" dimColor>{under}</Text> : null}
+            </Box>
+            {right ?? <Text color={C.purple}>›</Text>}
+          </Box>
         </Button>
-        <Text dimColor>{`  ${SKILLS[s]!.what}`}</Text>
       </Box>
     )
-    /** A document as a row: what it is, its name, when it last changed. */
-    const docRow = (doc: Doc, label = doc.kind) => (
-      <Box key={`row:${doc.path}`} flexDirection="column">
-        <Button key={`doc:${doc.path}`} onPress={() => openDoc(doc)}>
-          <Text bold>{label}</Text>
-          {docTitle(doc) ? <Text>{`  ${docTitle(doc)}`}</Text> : null}
-        </Button>
-        <Text dimColor>{`  Updated ${ago(doc.mtimeMs)}`}</Text>
-      </Box>
-    )
+    /** A skill as a row: what it is called, what it does. */
+    const skillRow = (s: string) => row(`run:${s}`, SKILLS[s]!.label, () => runSkill(s),
+      <Text weight="semibold" color={p.status[s] === 'running' ? 'warning' : undefined}>{SKILLS[s]!.label}</Text>,
+      SKILLS[s]!.what, isDone(p, s) ? <Text color="success">✓</Text> : undefined)
+    /** A document as a row: what it is and its name, then when it changed. */
+    const docRow = (doc: Doc, label = doc.kind) => row(`doc:${doc.path}`, label, () => openDoc(doc),
+      <Text weight="semibold">{label}</Text>, docTitle(doc) || undefined,
+      <Text size="footnote" dimColor>{`Updated ${ago(doc.mtimeMs)}`}</Text>)
 
     const nav = (
-      <Box flexDirection="column">
-        <Box gap={1}>
-          <Text bold color={C.purple}>◆</Text>
-          <Text bold>Blueprint</Text>
-          <Text dimColor>by Codalio</Text>
+      <Box flexDirection="column" gap="md">
+        <Box gap="sm" alignItems="center">
+          <Text color={C.purple} weight="bold">◆</Text>
+          <Text size="heading" weight="semibold">Blueprint</Text>
+          <Text size="footnote" dimColor>by Codalio</Text>
         </Box>
-        <Box gap={1} flexWrap="wrap">
+        <Box gap="xs" flexWrap="wrap" borderStyle="round" borderDimColor paddingX="xs" alignSelf="flex-start">
           {TABS.map(([v, k, name]) => {
             const here = u.view === v || (v === 'docs' && u.view === 'doc')
             const label = v === 'docs' && d.length ? `${name} (${d.length})` : name
             return (
-              <Box key={`tab:${v}`} backgroundColor={here ? C.purpleDeep : undefined} paddingX={1}>
-                <Button key={`nav:${v}`} plain hotkey={k} onPress={async () => {
-                  await go(v)
-                  if (v === 'check') await refreshCommits()
-                }}><Text bold={here} color={here ? C.white : undefined}>{label}</Text></Button>
-              </Box>
+              <Button key={`nav:${v}`} plain label={label} hotkey={hk(k)} onPress={async () => {
+                await go(v)
+                if (v === 'check') await refreshCommits()
+              }}>
+                <Box backgroundColor={here ? C.purpleDeep : undefined} paddingX="md" paddingY="xs">
+                  <Text weight={here ? 'semibold' : 'medium'} color={here ? C.white : undefined} dimColor={here ? undefined : true}>{label}</Text>
+                </Box>
+              </Button>
             )
           })}
         </Box>
@@ -446,54 +492,54 @@ export const register: Register = on => {
 
     let body
     if (u.view === 'home') {
-      const card = (v: View, line: string, skills: string[]) => {
+      const area = (v: View, about: string, skills: string[]) => {
         const done = skills.filter(s => isDone(p, s)).length
-        const [full, empty] = bar(done, skills.length, skills.length * 2)
         return (
-          <Box key={`box:${v}`} flexDirection="column" borderStyle="round" borderColor={C.purple} paddingX={1}>
-            <Box gap={2} flexWrap="wrap" justifyContent="space-between">
-              <Button key={`card:${v}`} onPress={() => go(v)}><Text bold>{TAB_NAME[v]!}</Text></Button>
-              <Box>
-                <Text color={C.purple}>{full}</Text>
-                <Text dimColor>{empty}</Text>
-                <Text>{`  ${done} of ${skills.length} done`}</Text>
+          <Box key={`area:${v}`} justifyContent="space-between" alignItems="center" gap="lg" flexWrap="wrap">
+            <Button key={`card:${v}`} plain label={TAB_NAME[v]!} onPress={() => go(v)}>
+              <Box flexDirection="column">
+                <Box gap="xs"><Text weight="semibold">{TAB_NAME[v]!}</Text><Text color={C.purple}>›</Text></Box>
+                <Text size="footnote" dimColor>{about}</Text>
               </Box>
-            </Box>
-            <Text>{line}</Text>
+            </Button>
+            <Box width={30}>{meter(`${TAB_NAME[v]} progress`, done, skills.length, `${done} of ${skills.length}`)}</Box>
           </Box>
         )
       }
       body = (
-        <Box flexDirection="column" gap={1}>
-          {heading('Home', 'Plan your app, check it is safe, and see how far along it is. Start with the next step below.')}
-          <Box flexDirection="column" backgroundColor={C.band} paddingX={2} paddingY={1} gap={1}>
-            <Text bold color={C.purpleOnBand}>NEXT STEP</Text>
-            <Text color={C.bandText}>{step.text}</Text>
+        <Box flexDirection="column" gap="lg">
+          {heading('Home', 'Plan your app, check it is safe, and see how far along it is.')}
+          <Box flexDirection="column" backgroundColor={C.band} paddingX="lg" paddingY="md" gap="md">
+            {eyebrow('Next step', C.purpleOnBand)}
+            <Text size="heading" weight="semibold" color={C.bandText}>{step.text}</Text>
             {primary('next', step.view ? `Go to ${TAB_NAME[step.view]}` : SKILLS[step.skill]!.label, async () => {
               if (step.view) return go(step.view)
               return runSkill(step.skill)
             }, { hotkey: 'n', autoFocus: true })}
           </Box>
-          {card('plan', 'Idea → PRD → version 1 scope → launch plan', STEP_SKILLS)}
-          {card('check', 'Find what could break or leak data, before you ship', REVIEW_SKILLS)}
-          {card('measure', 'A quality score, and how much of version 1 is built', QUALITY_SKILLS)}
-          <Box flexDirection="column" borderStyle="round" paddingX={1} gap={1}>
-            <Text bold>{`${APP_TITLE}: the Plan steps as a web app`}</Text>
-            <Text>Get your own copy in your Claude account. Use it on claude.ai or your phone, and share it with your team if you like.</Text>
-            {a.url ? (
-              <Box gap={2} flexWrap="wrap">
+          {card('progress', [
+            eyebrow('Your progress'),
+            area('plan', 'Idea → PRD → version 1 scope → launch plan', STEP_SKILLS),
+            area('check', 'What could break or leak data, before you ship', REVIEW_SKILLS),
+            area('measure', 'A quality score, and how much of version 1 is built', QUALITY_SKILLS),
+          ])}
+          {card('app', [
+            eyebrow(APP_TITLE),
+            <Text key="app:about">The Plan steps as a web app in your Claude account. Use it on claude.ai or your phone, and share it with your team.</Text>,
+            a.url ? (
+              <Box key="app:links" gap="md" flexWrap="wrap" alignItems="center">
                 <Link href={a.url} label="Open my app" />
                 {a.build !== APP_BUILD ? secondary('app:update', a.busy ? 'Updating…' : 'Update my app', publishApp) : null}
               </Box>
-            ) : primary('app:create', a.busy ? 'Creating your app…' : 'Create my app', publishApp)}
-            {a.error ? (
-              <Box borderStyle="round" borderColor="error" paddingX={1}>
+            ) : secondary('app:create', a.busy ? 'Creating your app…' : 'Create my app', publishApp),
+            a.error ? (
+              <Box key="app:error" borderStyle="round" borderColor="error" paddingX="md">
                 <Text color="error">{a.error}</Text>
               </Box>
-            ) : null}
-          </Box>
-          <Box gap={1} flexWrap="wrap">
-            <Text dimColor>Not using Claude Code?</Text>
+            ) : null,
+          ])}
+          <Box gap="xs" flexWrap="wrap">
+            <Text size="footnote" dimColor>Not using Claude Code?</Text>
             <Link href={CHAT_GUIDE} label="Use Blueprint in the Claude or Gemini chat apps" />
           </Box>
         </Box>
@@ -502,38 +548,41 @@ export const register: Register = on => {
       const prd = latestIn(d, 'prd')
       const done = STEPS.map(s => isDone(p, s.skill) || !!latestIn(d, s.folder))
       const current = done.indexOf(false)
+      const count = done.filter(Boolean).length
       body = (
-        <Box flexDirection="column" gap={1}>
+        <Box flexDirection="column" gap="lg">
           {heading('Plan', 'Turn your idea into a product plan in three steps, in order. Start here, before you build.')}
+          <Box width={40}>{meter('Plan progress', count, STEPS.length, `${count} of ${STEPS.length} steps done`)}</Box>
           {STEPS.map((s, i) => {
             const doc = latestIn(d, s.folder)
             const running = p.status[s.skill] === 'running'
-            const action = i === current ? primary : secondary
-            return (
-              <Box key={`step:${i}`} flexDirection="column" borderStyle="round" borderColor={i === current ? C.purple : undefined} paddingX={1} gap={1}>
-                <Box gap={1} flexWrap="wrap" justifyContent="space-between">
-                  <Box gap={1}>
-                    <Box backgroundColor={C.purpleDeep} paddingX={1}><Text bold color={C.white}>{`Step ${i + 1}`}</Text></Box>
-                    <Text bold>{s.title}</Text>
-                    {i === current ? <Box backgroundColor={C.yellow} paddingX={1}><Text bold color={C.charcoal}>Next</Text></Box> : null}
-                  </Box>
-                  {state(done[i]!, running)}
-                </Box>
-                <Text>{s.what}</Text>
-                {i === 0 ? (
-                  <Input key="idea" label={done[0] ? 'Have another idea? Describe it to write a new PRD.' : 'Your idea: who is it for, and what does it do?'} placeholder="An app that helps…" rows={3} submitLabel="Write my PRD" autoFocus={i === current ? true : undefined}
-                    onSubmit={async value => {
-                      const idea = value.trim()
-                      if (idea.length < 12) return $.ui.toast('Tell Blueprint a little more about your idea first.')
-                      await run(SKILLS['prd-builder']!.prompt + idea + '.' + CLICK, 'Write my PRD')
-                    }} />
-                ) : !prd && !done[i] ? <Text dimColor>Works best once step 1 is done: it reads your PRD.</Text> : null}
-                <Box gap={1} flexWrap="wrap">
+            const here = i === current
+            const lit = here || done[i]
+            const action = here ? primary : secondary
+            return card(`step:${i}`, [
+              line(`step:${i}`, [
+                <Box key="num" backgroundColor={lit ? C.purpleDeep : undefined} borderStyle={lit ? undefined : 'round'} borderDimColor paddingX={1}>
+                  <Text size="caption" weight="semibold" color={lit ? C.white : undefined} dimColor={lit ? undefined : true}>{`Step ${i + 1}`}</Text>
+                </Box>,
+                <Text key="title" size="heading" weight="semibold">{s.title}</Text>,
+                here ? <Box key="next">{pill('Next', C.yellow, C.charcoal)}</Box> : null,
+              ], state(done[i]!, running)),
+              <Text key="what" dimColor>{s.what}</Text>,
+              i === 0 ? (
+                <Input key="idea" label={done[0] ? 'Have another idea? Describe it to write a new PRD.' : 'Your idea: who is it for, and what does it do?'} placeholder="An app that helps…" rows={3} submitLabel="Write my PRD" autoFocus={here ? true : undefined}
+                  onSubmit={async value => {
+                    const idea = value.trim()
+                    if (idea.length < 12) return $.ui.toast('Tell Blueprint a little more about your idea first.')
+                    await run(SKILLS['prd-builder']!.prompt + idea + '.' + CLICK, 'Write my PRD')
+                  }} />
+              ) : !prd && !done[i] ? <Text key="hint" size="footnote" dimColor>Works best once step 1 is done: it reads your PRD.</Text> : null,
+              i > 0 || doc ? (
+                <Box key="actions" gap="sm" flexWrap="wrap" alignItems="center">
                   {i > 0 ? action(`run:${s.skill}`, done[i] ? `${SKILLS[s.skill]!.label} again` : SKILLS[s.skill]!.label, () => runSkill(s.skill)) : null}
-                  {doc ? secondary(`open:${s.folder}`, `Open my ${s.doc}`, () => openDoc(doc)) : null}
+                  {doc ? textLink(`open:${s.folder}`, `Open my ${s.doc} ›`, () => openDoc(doc)) : null}
                 </Box>
-              </Box>
-            )
+              ) : null,
+            ], here)
           })}
           {expander('plan-more', 'More planning tools', ['doc-generation', 'arch-evaluation', 'code-to-prd'].map(skillRow))}
         </Box>
@@ -546,45 +595,48 @@ export const register: Register = on => {
         const picked = u.checks.includes(s)
         return (
           <Box key={`pick:${s}`} flexDirection="column">
-            <Button key={`chk:${s}`} plain hotkey={k} onPress={() => update($, ui, old => ({ ...old, checks: picked ? old.checks.filter(x => x !== s) : [...old.checks, s] }))}>
-              <Text bold>{`${picked ? '[x]' : '[ ]'} ${SKILLS[s]!.label}`}</Text>
+            <Button key={`chk:${s}`} plain label={SKILLS[s]!.label} hotkey={hk(k)} onPress={() => update($, ui, old => ({ ...old, checks: picked ? old.checks.filter(x => x !== s) : [...old.checks, s] }))}>
+              <Box gap="sm">
+                <Text color={picked ? C.purple : undefined} dimColor={picked ? undefined : true} weight="semibold">{picked ? '☑' : '☐'}</Text>
+                <Box flexDirection="column" flexShrink={1}>
+                  <Text weight="semibold">{SKILLS[s]!.label}</Text>
+                  <Text size="footnote" dimColor>{SKILLS[s]!.what}</Text>
+                </Box>
+              </Box>
             </Button>
-            <Text dimColor>{`    ${SKILLS[s]!.what}`}</Text>
           </Box>
         )
       }
       body = (
-        <Box flexDirection="column" gap={1}>
+        <Box flexDirection="column" gap="lg">
           {heading('Security Audit', 'Finds what could break or put your users and their data at risk. Run it before you share or release your code.')}
-          <Box flexDirection="column" borderStyle="round" borderColor={C.purple} paddingX={1} gap={1}>
-            <Box flexDirection="column">
+          {card('audit', [
+            eyebrow('New audit'),
+            <Box key="scope" flexDirection="column" gap="xs">
               <Select key="scope" label="What should the audit look at?" value={u.scope} options={SCOPES.map(({ value, label }) => ({ value, label }))}
                 onSelect={async v => {
                   await update($, ui, (old): Ui => ({ ...old, scope: v === 'project' ? 'project' : v === 'commit' ? 'commit' : 'latest' }))
                   if (v === 'commit') await refreshCommits()
                 }} />
-              <Text dimColor>{scope.help}</Text>
-            </Box>
-            {u.scope === 'commit' ? (cs.length ? (
+              <Text size="footnote" dimColor>{scope.help}</Text>
+            </Box>,
+            u.scope === 'commit' ? (cs.length ? (
               <Select key="commit" label="Which commit?" value={chosen?.hash} options={cs.map(c => ({ value: c.hash, label: `${c.subject} (${c.when})` }))}
                 onSelect={v => update($, ui, old => ({ ...old, commit: v }))} />
-            ) : <Text color="warning">No commits found in this project yet. Pick "Latest commit" or "Entire codebase".</Text>) : null}
-            {expander('checks', `What to look for (${u.checks.length} of ${REVIEW_SKILLS.length} selected)`, REVIEW_SKILLS.map((s, i) => toggle(s, String(i + 1))))}
-            {primary('runchecks', 'Run security audit', async () => {
-              if (!u.checks.length) return $.ui.toast('Pick at least one thing to look for.')
-              if (u.scope === 'commit' && !chosen) return $.ui.toast('Pick a commit first, or choose "Latest commit".')
-              await run(auditPrompt(u, chosen), 'Run security audit')
-            }, { hotkey: 'r' })}
-            <Text dimColor>You get one short report in plain words: what could go wrong, how serious it is (High, Medium or Low), and what to fix first.</Text>
-          </Box>
-          {last ? (
-            <Box flexDirection="column">
-              <Text>{`Last audit report: updated ${ago(last.mtimeMs)}`}</Text>
-              {secondary('open:security', 'Open last report', () => openDoc(last))}
-            </Box>
-          ) : null}
+            ) : <Text key="nocommits" color="warning">No commits found in this project yet. Pick "Latest commit" or "Entire codebase".</Text>) : null,
+            expander('checks', `What to look for (${u.checks.length} of ${REVIEW_SKILLS.length} selected)`, REVIEW_SKILLS.map((s, i) => toggle(s, String(i + 1)))),
+            <Box key="go" flexDirection="column" gap="sm">
+              {primary('runchecks', 'Run security audit', async () => {
+                if (!u.checks.length) return $.ui.toast('Pick at least one thing to look for.')
+                if (u.scope === 'commit' && !chosen) return $.ui.toast('Pick a commit first, or choose "Latest commit".')
+                await run(auditPrompt(u, chosen), 'Run security audit')
+              }, { hotkey: 'r' })}
+              <Text size="footnote" dimColor>You get one short report in plain words: what could go wrong, how serious it is (High, Medium or Low), and what to fix first.</Text>
+            </Box>,
+          ], true)}
+          {last ? card('last', [eyebrow('Last report'), docRow(last, 'Security audit')]) : null}
           {expander('audit-tech', 'Technical details', (
-            <Text dimColor>{`Runs these codalio-blueprint skills side by side, one subagent each: ${REVIEW_SKILLS.filter(s => u.checks.includes(s)).join(', ') || 'none picked'}. "Latest commit" reviews HEAD plus uncommitted changes; "Choose a commit" reviews that commit's diff.`}</Text>
+            <Text size="footnote" dimColor>{`Runs these codalio-blueprint skills side by side, one subagent each: ${REVIEW_SKILLS.filter(s => u.checks.includes(s)).join(', ') || 'none picked'}. "Latest commit" reviews HEAD plus uncommitted changes; "Choose a commit" reviews that commit's diff.`}</Text>
           ))}
         </Box>
       )
@@ -598,48 +650,55 @@ export const register: Register = on => {
       const builtDone = mvp ? Number(mvp[1]) : 0
       const planned = mvp ? Number(mvp[2]) : 0
       const pct = planned ? Math.round((builtDone / planned) * 100) : 0
-      const [mvpFull, mvpEmpty] = bar(builtDone, planned, 20)
-      const [qFull, qEmpty] = bar(Number(score ?? 0), 10, 20)
       const scoring = p.status['code-quality'] === 'running'
+      const half = (key: string, content: RenderChildren, accent = false) => (
+        <Box key={`half:${key}`} flexGrow={1} minWidth={34} flexDirection="column">{card(key, content, accent)}</Box>
+      )
       body = (
-        <Box flexDirection="column" gap={1}>
+        <Box flexDirection="column" gap="lg">
           {heading('Code Quality', 'Scores your whole project and shows how much of your first version is built. Run it before a release, or once a week.')}
-          <Text dimColor>Always looks at your entire codebase, not only recent changes.</Text>
-          <Box flexDirection="column" borderStyle="round" borderColor={C.purple} paddingX={1} gap={1}>
-            <Text bold>How much of version 1 is built</Text>
-            {mvp ? (
-              <Box flexDirection="column">
-                <Text bold>{`MVP progress: ${builtDone} of ${planned} planned features done (${pct}%)`}</Text>
-                <Box><Text color={C.purple}>{mvpFull}</Text><Text dimColor>{mvpEmpty}</Text></Box>
-                <Text dimColor>{`Updated ${ago(progressDoc!.mtimeMs)}`}</Text>
-              </Box>
-            ) : scope ? <Text>Compares the features planned in your V1 scope with what your code does today.</Text>
-              : <Text>First decide what goes in version 1 (Plan, step 2). Then Blueprint can count what is built.</Text>}
-            <Box gap={1} flexWrap="wrap">
-              {scope
-                ? (mvp ? secondary : primary)('mvp:check', mvp ? 'Check again' : 'Check MVP progress', () => run(MVP_PROGRESS_PROMPT, 'Check MVP progress'))
-                : secondary('mvp:plan', 'Go to Plan', () => go('plan'))}
-              {progressDoc ? secondary('open:mvp-progress', 'See each feature', () => openDoc(progressDoc)) : null}
-            </Box>
+          <Box gap="sm" alignItems="center" flexWrap="wrap">
+            {pill('Whole project', C.purpleDeep, C.white)}
+            <Text size="footnote" dimColor>Always looks at your entire codebase, not only recent changes.</Text>
           </Box>
-          <Box flexDirection="column" borderStyle="round" borderColor={C.purple} paddingX={1} gap={1}>
-            <Text bold>Quality score</Text>
-            {score ? (
-              <Box flexDirection="column">
-                <Text bold>{`${score} out of 10`}</Text>
-                <Box><Text color={C.purple}>{qFull}</Text><Text dimColor>{qEmpty}</Text></Box>
-                <Text dimColor>{`Updated ${ago(qualityDoc!.mtimeMs)}`}</Text>
-              </Box>
-            ) : <Text dimColor>No score yet.</Text>}
-            <Text>What it measures: how easy your code is to read, change and test without breaking things, graded against public benchmarks for similar projects. Higher is better.</Text>
-            <Box gap={1} flexWrap="wrap">
-              {(score ? secondary : primary)('run:code-quality', scoring ? 'Scoring…' : score ? 'Score again' : SKILLS['code-quality']!.label, () => runSkill('code-quality'))}
-              {qualityDoc ? secondary('open:code-quality', 'Open full report', () => openDoc(qualityDoc)) : null}
-            </Box>
+          <Box gap="md" flexWrap="wrap">
+            {half('mvp', [
+              eyebrow('MVP progress'),
+              mvp ? (
+                <Box key="mvp" flexDirection="column" gap="sm">
+                  <Text size="title" weight="bold">{`${pct}%`}</Text>
+                  <Text weight="semibold">{`MVP progress: ${builtDone} of ${planned} planned features done (${pct}%)`}</Text>
+                  {meter('MVP progress', builtDone, planned, `${builtDone} of ${planned} features`)}
+                  <Text size="footnote" dimColor>{`Updated ${ago(progressDoc!.mtimeMs)}`}</Text>
+                </Box>
+              ) : scope ? <Text key="mvp">Compares the features planned in your V1 scope with what your code does today.</Text>
+                : <Text key="mvp">First decide what goes in version 1 (Plan, step 2). Then Blueprint can count what is built.</Text>,
+              <Box key="mvp:actions" gap="sm" flexWrap="wrap" alignItems="center">
+                {scope
+                  ? (mvp ? secondary : primary)('mvp:check', mvp ? 'Check again' : 'Check MVP progress', () => run(MVP_PROGRESS_PROMPT, 'Check MVP progress'))
+                  : secondary('mvp:plan', 'Go to Plan', () => go('plan'))}
+                {progressDoc ? textLink('open:mvp-progress', 'See each feature ›', () => openDoc(progressDoc)) : null}
+              </Box>,
+            ], !mvp)}
+            {half('quality', [
+              eyebrow('Quality score'),
+              score ? (
+                <Box key="score" flexDirection="column" gap="sm">
+                  <Text size="title" weight="bold">{`${score} out of 10`}</Text>
+                  {meter('Quality score', Number(score), 10, 'Higher is better')}
+                  <Text size="footnote" dimColor>{`Updated ${ago(qualityDoc!.mtimeMs)}`}</Text>
+                </Box>
+              ) : <Text key="score" dimColor>No score yet.</Text>,
+              <Text key="measures" size="footnote" dimColor>How easy your code is to read, change and test without breaking things, compared with similar projects.</Text>,
+              <Box key="q:actions" gap="sm" flexWrap="wrap" alignItems="center">
+                {(score ? secondary : primary)('run:code-quality', scoring ? 'Scoring…' : score ? 'Score again' : SKILLS['code-quality']!.label, () => runSkill('code-quality'))}
+                {qualityDoc ? textLink('open:code-quality', 'Open full report ›', () => openDoc(qualityDoc)) : null}
+              </Box>,
+            ], !!mvp && !score)}
           </Box>
           {expander('quality-more', 'More reports', skillRow('productivity-metrics'))}
           {expander('quality-tech', 'Technical details', (
-            <Text dimColor>The quality score comes from the codalio-blueprint code-quality skill, saved in docs/code-quality/. MVP progress: Claude compares the "Now (v1 scope)" list in docs/mvp/ with the code and saves the count in docs/mvp-progress/.</Text>
+            <Text size="footnote" dimColor>The quality score comes from the codalio-blueprint code-quality skill, saved in docs/code-quality/. MVP progress: Claude compares the "Now (v1 scope)" list in docs/mvp/ with the code and saves the count in docs/mvp-progress/.</Text>
           ))}
         </Box>
       )
@@ -649,24 +708,23 @@ export const register: Register = on => {
         const doc = latestIn(d, pd.folder)
         if (doc) { shown.add(doc.path); return docRow(doc, pd.name) }
         return (
-          <Box key={`missing:${pd.folder}`} flexDirection="column">
-            <Text bold>{`  ${pd.name}`}</Text>
-            <Text dimColor>{`  Not created yet. Plan tab, step ${pd.step}.`}</Text>
+          <Box key={`missing:${pd.folder}`} justifyContent="space-between" gap="md" paddingY="xs" flexWrap="wrap">
+            <Text dimColor weight="semibold">{pd.name}</Text>
+            <Text size="footnote" dimColor>{`Not created yet · Plan, step ${pd.step}`}</Text>
           </Box>
         )
       })
       const others = d.filter(x => !shown.has(x.path)).slice(0, 12)
       body = (
-        <Box flexDirection="column" gap={1}>
+        <Box flexDirection="column" gap="lg">
           {heading('Documents', 'Every plan and report Blueprint wrote for this project, newest first. Open one to read it, or to get a plain-words summary.')}
-          <Box flexDirection="column" borderStyle="round" borderColor={C.purple} paddingX={1} gap={1}>
-            <Text bold>Your plan</Text>
-            {planRows}
-          </Box>
-          <Box flexDirection="column" borderStyle="round" paddingX={1} gap={1}>
-            <Text bold>Reports and other documents</Text>
-            {others.length ? others.map(doc => docRow(doc)) : <Text dimColor>None yet. Security audits and quality reports show up here.</Text>}
-          </Box>
+          {card('plan-docs', [eyebrow('Your plan'), <Box key="rows" flexDirection="column" gap="xs">{planRows}</Box>])}
+          {card('other-docs', [
+            eyebrow('Reports and other documents'),
+            <Box key="rows" flexDirection="column" gap="xs">
+              {others.length ? others.map(doc => docRow(doc)) : <Text dimColor>None yet. Security audits and quality reports show up here.</Text>}
+            </Box>,
+          ])}
         </Box>
       )
     } else {
@@ -675,34 +733,37 @@ export const register: Register = on => {
       const demo = doc?.text
       const text = demo ?? await $.fs.read(path).catch(() => '')
       body = (
-        <Box flexDirection="column" gap={1}>
-          <Button key="back" plain hotkey="b" onPress={() => go('docs')}><Text bold>← Back to Documents</Text></Button>
-          {doc ? (
-            <Box flexDirection="column">
-              <Text bold>{docTitle(doc) ? `${doc.kind}: ${docTitle(doc)}` : doc.kind}</Text>
-              <Text dimColor>{`Updated ${ago(doc.mtimeMs)}`}</Text>
-            </Box>
-          ) : null}
-          {primary('explain', 'Explain this in plain words', () => run(demo
-            ? `Explain this sample Blueprint document to me in plain words for someone who is not a developer: what it says, and what I should do next.\n\n${demo}`
-            : `Read ${path} and explain it to me in plain words for someone who is not a developer: what it says, and what I should do next.`, 'Explain this in plain words'))}
-          {text ? <Markdown key={`md:${path}`} text={text} /> : <Text color="warning">{`Couldn't open ${path}. It may have moved.`}</Text>}
+        <Box flexDirection="column" gap="lg">
+          {textLink('back', '‹ Back to Documents', () => go('docs'), 'b')}
+          {doc ? card('doc-head', [
+            <Box key="head" flexDirection="column" gap="xs">
+              {eyebrow(doc.kind)}
+              <Text size="title" weight="semibold">{docTitle(doc) || doc.kind}</Text>
+              <Text size="footnote" dimColor>{`Updated ${ago(doc.mtimeMs)}`}</Text>
+            </Box>,
+            primary('explain', 'Explain this in plain words', () => run(demo
+              ? `Explain this sample Blueprint document to me in plain words for someone who is not a developer: what it says, and what I should do next.\n\n${demo}`
+              : `Read ${path} and explain it to me in plain words for someone who is not a developer: what it says, and what I should do next.`, 'Explain this in plain words')),
+          ]) : null}
+          {text ? <Box paddingX="md"><Markdown key={`md:${path}`} text={text} /></Box> : <Text color="warning">{`Couldn't open ${path}. It may have moved.`}</Text>}
         </Box>
       )
     }
 
     return (
-      <Box flexDirection="column" gap={1}>
+      <Box flexDirection="column" gap="lg" paddingX={T ? 0 : 'sm'}>
         {nav}
         {body}
-        <Box gap={2} flexWrap="wrap">
-          <Button key="close" plain hotkey="x" role="dismiss" onPress={() => $.ui.close({ id: PANE })}>Close</Button>
-          <Button key="reset" plain hotkey="0" dimColor onPress={async () => {
-            const fresh = await update($, progress, () => EMPTY)
-            $.ui.status(statusLine(fresh))
-          }}>Reset progress</Button>
+        <Box gap="md" flexWrap="wrap" justifyContent="space-between" alignItems="center">
+          <Box gap="lg" alignItems="center">
+            <Button key="close" plain hotkey={hk('x')} role="dismiss" onPress={() => $.ui.close({ id: PANE })}>Close</Button>
+            <Button key="reset" plain hotkey={hk('0')} dimColor onPress={async () => {
+              const fresh = await update($, progress, () => EMPTY)
+              $.ui.status(statusLine(fresh))
+            }}>Reset progress</Button>
+          </Box>
+          {T ? <Text dimColor>h p s q d tabs · n next step · Esc chat</Text> : null}
         </Box>
-        {e.surface === 'terminal' ? <Text dimColor>Keys: h p s q d switch tabs · n next step · Esc back to the chat</Text> : null}
       </Box>
     )
     } catch (err) {

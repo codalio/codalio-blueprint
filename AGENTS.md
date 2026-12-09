@@ -50,9 +50,10 @@ apply to any edit made here.
   template,** run `node scripts/build-founders-app.mjs` and commit the result.
   The validator fails otherwise.
 - **After changing a mod,** run `claude plugin validate mods/<name>` and
-  `claude plugin test mods/<name>`. Keep it drawable on older Claude Code: a
-  `Button` there holds only text, so put boxes and borders around a button,
-  never inside it.
+  `claude plugin test mods/<name>`. The pane draws each button as a card (a
+  `Button` holding the `Box` that carries its color), so a desktop shows
+  Codalio's purple, not its own grey button. Older Claude Code draws only text
+  in a `Button`: keep the pane's simple fallback view working for it.
 - **Use conventional-commit PR titles** (`feat: ...`, `fix: ...`, `docs: ...`)
   — this repo uses [release-please](https://github.com/googleapis/release-please)
   to cut releases from commit history.
