@@ -130,7 +130,7 @@ test('Code Quality shows MVP progress and the quality score from the saved repor
   const ui = await mount($)
   await ui.press({ key: 'nav:measure' })
   expect(await ui.find({ type: 'Text', text: 'MVP progress: 2 of 5 planned features done (40%)' })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: '6.5 out of 10' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'Quality score: 6.5 out of 10 (fair)' })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /entire codebase/ })).toBeDefined()
   await ui.unmount()
 })

@@ -74,7 +74,7 @@ textarea:focus,input:focus,button:focus-visible,a:focus-visible{outline:3px soli
 .jobs li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:12px}
 .jobs b{display:block}.jobs small{color:var(--muted);font-size:14px}
 .st{font-size:14px;font-weight:600;white-space:nowrap;color:var(--muted)}
-.st.work{color:var(--accent)}.st.done{color:var(--ok)}
+.st-work{color:var(--accent)}.st-done{color:var(--ok)}
 .spin{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--purple);animation:sp 1s linear infinite}
 .ok{width:22px;height:22px;border-radius:50%;background:var(--ok);display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700}
 .wait{width:20px;height:20px;border-radius:50%;border:2px dashed var(--line)}
@@ -232,7 +232,7 @@ function viewQuestions() {
 }
 function viewBuilding() {
   const b = busy?.jobs || {}
-  const row = (k, name, what) => { const s = b[k] || 'wait'; return `<li>${s === 'work' ? '<span class="spin"></span>' : s === 'done' ? '<span class="ok">✓</span>' : '<span class="wait"></span>'}<span><b>${name}</b><small>${what}</small></span><span class="st ${s}">${s === 'work' ? 'Working…' : s === 'done' ? 'Done' : 'Waiting'}</span></li>` }
+  const row = (k, name, what) => { const s = b[k] || 'wait'; return `<li>${s === 'work' ? '<span class="spin"></span>' : s === 'done' ? '<span class="ok">✓</span>' : '<span class="wait"></span>'}<span><b>${name}</b><small>${what}</small></span><span class="st st-${s}">${s === 'work' ? 'Working…' : s === 'done' ? 'Done' : 'Waiting'}</span></li>` }
   return `<h2>Writing your PRD</h2>
   <p class="lead">Three planning passes look at your idea from different angles at the same time, then Claude puts them together into one document. This takes about a minute.</p>
   ${err ? `<p class="note err">${esc(err)}</p><div class="row"><button class="btn primary" data-act="build">Try again</button><button class="btn" data-act="toq">Back to the questions</button></div>` : ''}
