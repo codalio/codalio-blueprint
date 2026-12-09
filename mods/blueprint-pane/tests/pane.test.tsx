@@ -22,7 +22,7 @@ type OnT = Parameters<Body>[1]
 const DONE = { answer: 'ok', durationMs: 1, isAborted: false, turnId: 't1', reason: 'answer' } as const
 
 /** Stands in for the engine beneath the mod; returns the prompts the pane sent. */
-function engine(on: OnT, files: Record<string, string> = {}) {
+function engine(on: OnT, files: Record<string, string> = {}, gitLog = '') {
   const sent: { text: string; consent?: string }[] = []
   on('command.register', () => ({ value: { command: 'blueprint' } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
@@ -43,6 +43,7 @@ function engine(on: OnT, files: Record<string, string> = {}) {
     return { value: [...names].map(([name, kind]) => ({ name, kind, size: 1, mtimeMs: 1, isLink: false })) }
   })
   on('fs.read', (_, e) => ({ value: files[norm(e)] ?? '' }))
+  on('process.run', () => ({ value: { exitCode: gitLog ? 0 : 128, stdout: gitLog, stderr: '' } }) as never)
   return sent
 }
 const start = ($: $T) => $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
@@ -58,7 +59,7 @@ test('home suggests a PRD first, then version 1 scope once the PRD skill has run
   await $.tool.call({ tool: 'Skill', skill: 'codalio-blueprint:prd-builder' })
   await $.turn.complete(DONE)
   ui = await mount($)
-  expect((await ui.find({ type: 'Button', key: 'next' }))?.text).toMatch(/Scope version 1/)
+  expect((await ui.find({ type: 'Button', key: 'next' }))?.text).toMatch(/Scope your V1/)
   await ui.unmount()
 })
 
@@ -73,17 +74,64 @@ test('typing an idea in Plan runs prd-builder as the person\'s own request', asy
   await ui.unmount()
 })
 
-test('Check runs only the ticked checks, on the chosen scope', async ($, on) => {
+test('Security Audit runs only the ticked checks, on the chosen scope', async ($, on) => {
   const sent = engine(on)
   await start($)
   const ui = await mount($)
   await ui.press({ key: 'nav:check' })
+  expect((await ui.find({ type: 'Button', key: 'runchecks' }))?.text).toBe('Run security audit')
+  await ui.press({ key: 'toggle:checks' })
   await ui.press({ key: 'chk:efficient-coding' })
   await ui.select({ key: 'scope', value: 'project' })
   await ui.press({ key: 'runchecks' })
   expect(sent[0]?.text).toMatch(/this whole project/)
   expect(sent[0]?.text).toMatch(/secure-coding, test-planning, regression-analysis\./)
   expect(sent[0]?.text).not.toMatch(/efficient-coding/)
+  expect(sent[0]?.text).toMatch(/High, Medium or Low/)
+  await ui.unmount()
+})
+
+test('the audit scope offers latest commit, a chosen commit, or the entire codebase', async ($, on) => {
+  const sent = engine(on, {}, 'abc1234\x1f2 hours ago\x1fAdd booking page\nbef5678\x1f3 days ago\x1fFirst commit\n')
+  await start($)
+  const ui = await mount($)
+  await ui.press({ key: 'nav:check' })
+  const scope = await ui.find({ type: 'Select', key: 'scope' }) as { props?: { options?: { label: string }[] } } | undefined
+  expect(scope?.props?.options?.map(o => o.label)).toEqual(['Latest commit', 'Choose a commit', 'Entire codebase'])
+  await ui.press({ key: 'runchecks' })
+  expect(sent[0]?.text).toMatch(/latest commit, plus any changes since it/)
+  await ui.select({ key: 'scope', value: 'commit' })
+  await ui.select({ key: 'commit', value: 'bef5678' })
+  await ui.press({ key: 'runchecks' })
+  expect(sent[1]?.text).toMatch(/commit bef5678 \("First commit"\)/)
+  await ui.unmount()
+})
+
+test('Plan numbers its three steps and shows which are done', async ($, on) => {
+  engine(on, { 'docs/prd/2026-12-08-pawbook-prd.md': '# PawBook PRD' })
+  await start($)
+  const ui = await mount($)
+  await ui.press({ key: 'nav:plan' })
+  for (const n of [1, 2, 3]) expect(await ui.find({ type: 'Text', text: `Step ${n}` })).toBeDefined()
+  expect((await ui.findAll({ type: 'Text', text: /✓ Done/ })).length).toBe(1)
+  expect((await ui.findAll({ type: 'Text', text: /Not started/ })).length).toBe(2)
+  expect((await ui.find({ type: 'Button', key: 'run:mvp-checklist' }))?.text).toBe('Scope your V1')
+  expect((await ui.find({ type: 'Button', key: 'run:gtm-plan' }))?.text).toBe('Plan your launch')
+  await ui.unmount()
+})
+
+test('Code Quality shows MVP progress and the quality score from the saved reports', async ($, on) => {
+  engine(on, {
+    'docs/mvp/2026-12-08-pawbook-mvp-checklist.md': '# MVP',
+    'docs/mvp-progress/2026-12-09-mvp-progress.md': '# Progress\n\nMVP progress: 2 of 5 planned features done (40%)',
+    'docs/code-quality/2026-12-09-pawbook-code-quality-assessment.md': '# Quality\n\nOverall: 6.5/10 — fine',
+  })
+  await start($)
+  const ui = await mount($)
+  await ui.press({ key: 'nav:measure' })
+  expect(await ui.find({ type: 'Text', text: 'MVP progress: 2 of 5 planned features done (40%)' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: '6.5 out of 10' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /entire codebase/ })).toBeDefined()
   await ui.unmount()
 })
 
@@ -131,7 +179,7 @@ test('/blueprint demo fills the pane with sample data, and demo off clears it', 
   const r = await $.command.run({ command: 'blueprint', args: 'demo' } as never)
   expect(JSON.stringify(r)).toMatch(/demo data loaded/)
   let ui = await mount($)
-  expect((await ui.find({ type: 'Button', key: 'nav:docs' }))?.text).toMatch(/Documents \(6\)/)
+  expect((await ui.find({ type: 'Button', key: 'nav:docs' }))?.text).toMatch(/Documents \(7\)/)
   expect((await ui.find({ type: 'Text', text: /what it could break/ }))?.text).toBeDefined()
   await ui.press({ key: 'nav:docs' })
   await ui.press({ key: 'doc:demo:docs/prd/2026-12-05-pawpal-prd.md' })

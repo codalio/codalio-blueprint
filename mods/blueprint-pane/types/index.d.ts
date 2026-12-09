@@ -13,12 +13,24 @@ export type View = 'home' | 'plan' | 'check' | 'measure' | 'docs' | 'doc'
 
 export type Ui = {
   view: View
-  /** What the Check view reviews: the changes since the last commit, or the whole project. */
-  scope: 'changes' | 'project'
-  /** Which review skills the Check view runs. */
+  /** What the Security Audit looks at: the latest commit (and anything not committed since), one chosen commit, or the whole project. */
+  scope: 'latest' | 'commit' | 'project'
+  /** The commit to audit when `scope` is `commit`: its short hash. */
+  commit?: string
+  /** Which review skills the Security Audit runs. */
   checks: string[]
+  /** The ids of the expandable sections the person has opened. */
+  open: string[]
   /** The document open in the doc view, relative to the project folder. */
   openDoc?: string
+}
+
+/** One recent commit, for the Security Audit's "Choose a commit". */
+export type Commit = {
+  hash: string
+  /** When it was made, as git says it: "2 days ago". */
+  when: string
+  subject: string
 }
 
 export type Doc = {
@@ -50,6 +62,7 @@ declare module 'claude-code' {
       ui: Shaped<Ui>
       docs: Shaped<Doc[]>
       app: Shaped<FoundersApp>
+      commits: Shaped<Commit[]>
     }
   }
 }

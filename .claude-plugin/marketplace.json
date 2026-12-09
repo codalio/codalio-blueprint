@@ -70,7 +70,7 @@
 		{
 			"name": "blueprint-pane",
 			"source": "./mods/blueprint-pane",
-			"description": "A Blueprint pane in Claude Code: plan an idea, check your code and read your documents with buttons instead of prompts. Uses the codalio-blueprint skills.",
+			"description": "A Blueprint pane in Claude Code: plan an idea, run a security audit, check code quality and read your documents with buttons instead of prompts. Uses the codalio-blueprint skills.",
 			"author": {
 				"name": "Codalio",
 				"url": "https://github.com/codalio"

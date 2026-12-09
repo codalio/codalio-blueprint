@@ -19,7 +19,7 @@ const at = (daysAgo: number) => Date.UTC(2026, 11, 8, 15) - daysAgo * day
 
 export const DEMO_DOCS: Doc[] = [
   {
-    path: `${DEMO_PREFIX}docs/code-quality/2026-12-08-pawpal-quality.md`, kind: 'Quality score', name: '2026-12-08-pawpal-quality', mtimeMs: at(0),
+    path: `${DEMO_PREFIX}docs/code-quality/2026-12-08-pawpal-quality.md`, kind: 'Code quality report', name: '2026-12-08-pawpal-quality', mtimeMs: at(0),
     text: `# PawPal: code quality score
 
 **Overall: 7.4 / 10** (graded against public open-source benchmarks for apps of this size)
@@ -37,6 +37,20 @@ export const DEMO_DOCS: Doc[] = [
 `,
   },
   {
+    path: `${DEMO_PREFIX}docs/mvp-progress/2026-12-08-mvp-progress.md`, kind: 'MVP progress', name: '2026-12-08-mvp-progress', mtimeMs: at(0) - 3_600_000,
+    text: `# PawPal: MVP progress
+
+MVP progress: 3 of 4 planned features done (75%)
+
+| Feature in version 1 | Status | What is left |
+| --- | --- | --- |
+| Owners find walkers nearby and book a walk | Done | |
+| Walkers accept or decline, and mark a walk started and finished | Done | |
+| Owners pay in the app; walkers are paid weekly | Partly done | Owners can pay. Weekly walker payouts are not built yet. |
+| A live map of the walk | Done | |
+`,
+  },
+  {
     path: `${DEMO_PREFIX}docs/test-plan/2026-12-07-pawpal-test-plan.md`, kind: 'Test plan', name: '2026-12-07-pawpal-test-plan', mtimeMs: at(1),
     text: `# PawPal: what to test before launch
 
@@ -51,18 +65,19 @@ Skipped on purpose: pixel checks of the profile page, and unit tests for code th
 `,
   },
   {
-    path: `${DEMO_PREFIX}docs/security/2026-12-07-pawpal-safety.md`, kind: 'Safety review', name: '2026-12-07-pawpal-safety', mtimeMs: at(1),
-    text: `# PawPal: safety review
+    path: `${DEMO_PREFIX}docs/security/2026-12-07-pawpal-safety.md`, kind: 'Security audit', name: '2026-12-07-pawpal-safety', mtimeMs: at(1),
+    text: `# PawPal: security audit
 
-**1 serious issue, 1 to fix soon.**
+**2 problems found: 1 High, 1 Medium.** Fix the High one before any real users sign up.
 
-## Serious: any signed-in owner can see any walker's home address
-\`GET /api/walkers/:id\` returns the full walker record, including \`homeAddress\`, to every signed-in user. Only the walker should see it.
+## High: any signed-in owner can see any walker's home address
+**What's at risk:** a stranger could find where a walker lives.
+**Why:** \`GET /api/walkers/:id\` returns the full walker record, including \`homeAddress\`, to every signed-in user.
+**Fix first:** return only the public profile, and show private fields only to the walker themselves.
 
-**Fix:** return the public profile fields only, and check that the signed-in user is the walker before returning private fields.
-
-## Fix soon: password reset links never expire
-Reset links work forever. Make them expire after one hour and work only once.
+## Medium: password reset links never expire
+**What's at risk:** an old reset email in someone's inbox can still take over the account.
+**Fix:** make reset links expire after one hour and work only once.
 
 ## Checked and fine
 - Owners can only cancel their own bookings.
@@ -70,7 +85,7 @@ Reset links work forever. Make them expire after one hour and work only once.
 `,
   },
   {
-    path: `${DEMO_PREFIX}docs/gtm/2026-12-06-pawpal-launch.md`, kind: 'Launch plan', name: '2026-12-06-pawpal-launch', mtimeMs: at(2),
+    path: `${DEMO_PREFIX}docs/gtm/2026-12-06-pawpal-launch.md`, kind: 'Launch & go-to-market plan', name: '2026-12-06-pawpal-launch', mtimeMs: at(2),
     text: `# PawPal: launch plan
 
 **Positioning:** Book a vetted local dog walker in two taps, and see every walk on a map.
@@ -90,7 +105,7 @@ Owners pay per walk. PawPal keeps 15%. No subscription in version 1.
 `,
   },
   {
-    path: `${DEMO_PREFIX}docs/mvp/2026-12-06-pawpal-mvp.md`, kind: 'MVP checklist', name: '2026-12-06-pawpal-mvp', mtimeMs: at(2),
+    path: `${DEMO_PREFIX}docs/mvp/2026-12-06-pawpal-mvp.md`, kind: 'V1 scope', name: '2026-12-06-pawpal-mvp', mtimeMs: at(2),
     text: `# PawPal: version 1 scope
 
 ## In version 1

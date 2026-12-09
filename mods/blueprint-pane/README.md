@@ -1,9 +1,9 @@
 # Blueprint pane
 
 A pane beside the chat in Claude Code that lets you use the codalio-blueprint
-skills with buttons instead of prompts. You can plan an idea, check your code,
-measure progress and read the documents the skills wrote, without knowing which
-skill does what.
+skills with buttons instead of prompts. You can plan an idea, run a security
+audit, check code quality and read the documents the skills wrote, without
+knowing which skill does what.
 
 It's a Claude Code *mod*: a plugin that adds to Claude Code's own interface. It
 works in the Claude desktop app's **Code** tab, in VS Code and in the terminal.
@@ -12,18 +12,36 @@ It doesn't work on claude.ai or in the Claude chat apps. For those, see
 
 ## What's in the pane
 
+Every tab starts with one line that says what it's for. Technical detail sits
+in sections you open with a press (▸), so the main view stays in plain words.
+
 - **Home** shows the next step to take, with a button that starts it, and
-  progress through Plan, Check and Measure.
-- **Plan:** type your idea and press **Write my PRD**. Claude asks its
-  questions as choices you click. Then scope version 1, plan the launch, or
-  turn the PRD into a backlog.
-- **Check:** choose what to look at (what you changed, or the whole project),
-  tick the checks you want (Safety, Speed, Tests, What could break) and press
-  **Run checks**. You get one summary in plain words.
-- **Measure:** a code quality score and a delivery report.
-- **Documents:** every PRD, review and report Blueprint wrote in your project's
-  `docs/` folder. Open one to read it, or press **Explain this** for a summary
-  in plain words.
+  how far along you are in Plan, Security Audit and Code Quality.
+- **Plan:** three numbered steps, each marked *Not started*, *Working on it*
+  or *Done*. Step 1: describe your idea and press **Write my PRD**; Claude
+  asks its questions as choices you click. Step 2: **Scope your V1**. Step 3:
+  **Plan your launch**. Under **More planning tools**: turn the PRD into a
+  task list, check your code against the PRD, or write a PRD from existing
+  code.
+- **Security Audit:** choose what to look at (**Latest commit**, **Choose a
+  commit** from a list of recent ones, or **Entire codebase**) and press
+  **Run security audit**. You get one report in plain words: what could
+  break or be put at risk, how serious each problem is (High, Medium or Low),
+  and what to fix first. **What to look for** lets you leave out data leaks,
+  slowdowns, missing tests or what could break.
+- **Code Quality:** always looks at the whole project. **MVP progress** shows
+  "X of Y planned features done (Z%)": Claude compares the features in your
+  V1 scope with your code and saves the count in `docs/mvp-progress/`. The
+  **Quality score** is out of 10, with a line on what it measures. The team
+  delivery report (from your git history) is under **More reports**.
+- **Documents:** your PRD, V1 scope and launch & go-to-market plan first,
+  each with when it was last updated, then every report Blueprint wrote in
+  your project's `docs/` folder. Open one to read it, or press **Explain
+  this in plain words** for a summary.
+
+The pane uses Codalio's colors: purple buttons with white text, purple
+outlines, and a dark "Next step" box, so they stand out in a light or a dark
+theme.
 
 Pressing a button sends the request for you, as if you had typed it.
 
@@ -41,7 +59,7 @@ for people on your team who don't use Claude Code.
 - After it's created, the card shows **Open my app**. The pane remembers your
   link, so you get the same app next time.
 - When a newer version of the pane ships with changes to the app, the card
-  also shows **Update my copy**. Updating keeps the same link.
+  also shows **Update my app**. Updating keeps the same link.
 - The app follows the same instructions as the prd-builder, mvp-checklist and
   gtm-plan skills.
 - Creating it needs Claude Code signed in with your Claude account. If the
@@ -127,10 +145,11 @@ skill starts, for example when you ask Claude to write a PRD.
 - **Buttons:** click them in the desktop app and VS Code. In a terminal,
   clicking may do nothing, depending on how the terminal shows Claude Code.
   Use the keys instead.
-- **Keys:** `h` `p` `c` `m` `d` switch between Home, Plan, Check, Measure and
-  Documents. `n` runs the next step. `Esc` goes back to the prompt.
+- **Keys:** `h` `p` `s` `q` `d` switch between Home, Plan, Security Audit,
+  Code Quality and Documents. `n` runs the next step, `r` runs the security
+  audit. `Esc` goes back to the prompt.
 - **The status line** under the prompt box shows your progress, for example
-  `Blueprint · Plan 1/6 · Check – · Measure –`.
+  `Blueprint · Plan 1/3 · Security Audit – · Code Quality –`.
 
 ### Try it with sample data
 
@@ -139,8 +158,8 @@ skill starts, for example when you ask Claude to write a PRD.
 ```
 
 This fills the pane with a made-up project, PawPal (a dog-walking
-marketplace): progress through each stage and six sample documents, from a PRD
-to a quality score. It's handy for a first look or for screenshots. Nothing is
+marketplace): progress through each stage and seven sample documents, from a
+PRD to a quality score and MVP progress. It's handy for a first look or for screenshots. Nothing is
 written to your project. To clear the sample data:
 
 ```
@@ -153,10 +172,13 @@ this** starts that skill for real, on your own project.
 ## What it reads and sends
 
 - It reads the file names in your project's `docs/` folder, and a document's
-  text when you open it.
+  text when you open it. Code Quality reads the latest quality report and MVP
+  progress file to show their numbers.
+- It runs `git log` to list your last 15 commits (hash, age and title) for
+  the Security Audit's **Choose a commit**. They stay on your computer.
 - A button press sends a request to Claude in your session, the same as
   typing it.
-- **Create my app** and **Update my copy** send the Blueprint for Founders
+- **Create my app** and **Update my app** send the Blueprint for Founders
   page to Claude's artifacts service, which publishes it in your own Claude
   account, private to you. The page holds no data from your project. The
   pane remembers the app's link on this computer.

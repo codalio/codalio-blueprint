@@ -32,8 +32,9 @@ and launch plan right in the chat. See the
 
 In Claude Code (the desktop app's **Code** tab, VS Code or the terminal, not
 the chat tab or claude.ai), the **Blueprint pane** puts the skills behind
-buttons: type an idea and press **Write my PRD**, tick the checks you want and
-press **Run checks**, and read every PRD and report the skills wrote. After
+buttons: type an idea and press **Write my PRD**, pick what to look at and
+press **Run security audit**, see your quality score and MVP progress, and
+read every PRD and report the skills wrote. After
 installing the skills as above:
 
 ```
