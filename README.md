@@ -67,7 +67,7 @@ If these skills help you, please star the repo so other people can find it.
 
 **Before:** "I want to build an app for neighbors to lend and borrow tools instead of everyone buying their own."
 
-**After:** a full PRD — summary, target user, user stories, MVP scope (Now/Next/Later), a lite architecture overview, a lite GTM plan, and open questions — written to `docs/prd/`. See a complete sample run: [`examples/2026-08-06-toolshare-prd.md`](examples/2026-08-06-toolshare-prd.md).
+**After:** a full PRD — summary, target user, user stories with acceptance criteria, MVP scope (Now/Next/Later), what the product will not do, a lite architecture overview, a lite GTM plan, and open questions — written to `docs/prd/`. See a complete sample run: [`examples/2026-08-06-toolshare-prd.md`](examples/2026-08-06-toolshare-prd.md).
 
 ![prd-builder writing the ToolShare PRD](assets/demo-plan.gif)
 

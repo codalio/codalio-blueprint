@@ -77,18 +77,41 @@ loud, and fixes that before touching anything below it.
    micro-optimizations that trade readability for nothing measurable get one
    line each in the doc, under a heading that says they were considered and
    dismissed. This is what keeps the recommendations trustworthy.
-10. **State effects in real units, and never invent numbers.** Round trips
+10. **If there are load tests, check they test the real traffic.** Look for
+    load test scripts or configuration in the repo. A load test result only
+    says something about production if its traffic looks like production,
+    so compare the test with real use on these points:
+    - **Mix of requests:** which endpoints or pages, and the share of reads
+      to writes. A test that only hits the cheapest endpoint measures that
+      endpoint.
+    - **Which records are hit:** real traffic piles onto a few popular
+      records while most are rarely touched. A test that reuses one ID is
+      served from cache; one that spreads evenly over every ID misses the
+      hot spots and the lock contention on them.
+    - **Data size:** the test database holds about as much data as
+      production, or as much as expected in a year.
+    - **Arrival pattern:** steady load versus bursts, how many users at
+      once, and how long each one stays.
+    - **Who is calling:** signed-in versus anonymous, and large accounts
+      versus small ones.
+
+    Take real use from the user's logs, analytics or monitoring if they
+    can share them; if not, ask, and mark the comparison as unverified. A
+    mismatch is a finding in its own right: results from the wrong mix
+    don't count as evidence the code holds up, whatever they show. If there
+    are no load tests, skip this step.
+11. **State effects in real units, and never invent numbers.** Round trips
     removed, renders avoided, bytes not shipped, scans replaced by lookups.
     Where a change is worth measuring, say precisely what to measure and
     where, rather than estimating a speedup nobody can check.
-11. **Write the doc** to
+12. **Write the doc** to
     `docs/performance/YYYY-MM-DD-<scope-slug>-efficiency-review.md` in the
     user's project (create `docs/performance/` if it doesn't exist).
-12. **Self-review.** Check that the dominant cost is actually named, that no
+13. **Self-review.** Check that the dominant cost is actually named, that no
     fix in a lower dimension is recommended while a higher one is open, and
     that every claimed cost traces to code actually read rather than a
     pattern assumed to be present.
-13. **User review gate.** Point the user to the file and ask them to review
+14. **User review gate.** Point the user to the file and ask them to review
     before treating it as final. Record any deliberate simplification with
     its ceiling ("linear scan, fine below a few hundred rows") so the next
     reader knows it was a choice rather than an oversight.
@@ -104,6 +127,6 @@ loud, and fixes that before touching anything below it.
 ## 2. Dominant Cost (which dimension, and why)
 ## 3. Findings by Dimension (in order of impact)
 ## 4. Considered and Deliberately Not Changed
-## 5. What to Measure
+## 5. What to Measure (and whether existing load tests match real traffic)
 ## 6. Not Reviewed / Low Confidence
 ```

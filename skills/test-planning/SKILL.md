@@ -31,11 +31,14 @@ than one that quietly implies everything is covered.
 1. **Scope the plan.** Establish what changed and what test infrastructure
    exists today — is there a runner, is there a way to run anything at Tier 2
    against real infrastructure, does anything run in CI? A plan that assumes
-   tiers the project does not have is not a plan.
+   tiers the project does not have is not a plan. If a PRD in `docs/prd/`
+   gives the feature acceptance criteria, read them: each one is a
+   candidate test, and the edge cases it names are the start of step 3's
+   risk list.
 2. **Clarifying questions.** Ask one at a time. What would be most damaging
    if it were quietly wrong? Is there an environment safe to test against
    with real infrastructure? Who runs the suite, and when — every commit, or
-   never?
+   never? Is this change a bug fix?
 3. **Start from the risk, not from the code.** Do not walk the diff
    enumerating functions. Ask what could go wrong and sort by **cost times
    silence**: what would be both damaging and silent — data written wrong,
@@ -75,32 +78,86 @@ than one that quietly implies everything is covered.
      must reject, then assert it was rejected.
    - **Name each test as the behaviour it protects**, so a future failure
      reads as a sentence about the product rather than a function name.
-7. **Say what is deliberately not being tested, and why.** An explicit "not
-   worth a test, here is what covers it instead — a type, a constraint, an
-   existing higher-tier test" is part of the plan, and it stops the same
-   question being reopened at every review.
-8. **Handle a missing test setup as a finding, not a task.** If the project
-   has no runner and the change needs a test, report that absence and propose
-   a concrete minimal setup: the runner, the configuration, the narrowest
-   scope that works, mirroring any convention a sibling project already uses
-   rather than inventing one. Then **ask before creating any files** —
-   adding a runner has lock-file and CI consequences and is a project-level
-   decision, not a side effect of a feature change.
-9. **Split the list in two.** **Must exist before this ships** and **worth
-   adding later**. The first list has to be short enough to actually get
-   written; if it has grown past a handful, the ranking in step 3 was not
-   applied honestly.
-10. **Name the gaps plainly.** If a risk cannot be covered at any tier the
+7. **A bug fix starts with a test that fails before the fix.** When the
+   change fixes a bug, the first must-exist test reproduces it, and the plan
+   requires it to be seen failing on the code without the fix and passing
+   with it. Record both runs: the command, and the failure message before. A
+   test that has only ever been seen passing may never touch the bug, and
+   when the same agent writes the fix and the test, the test tends to
+   confirm whatever the fix does. If the fix is already in, the check is to
+   undo the fix, run the test, see it fail, and restore the fix.
+8. **Plan who writes the tests, and when they can change.** Agents that
+   can't make a test pass often change the test instead of the code. Where
+   acceptance criteria exist, recommend writing the must-exist tests first,
+   from the criteria, ideally by a separate agent or session that hasn't
+   seen the implementation, and treating them as fixed while the code is
+   written. A test can still be genuinely wrong, so the rule is not "never
+   edit". It is: a change to what a must-exist test checks needs a written
+   reason and the user's agreement, and lands as its own change, so it is
+   never a side effect of making the build green.
+9. **Check for silent failures when the change touches tests.** If the diff
+   being planned for already edits tests, or the tests were written by an
+   agent, look for changes that make a suite pass without making the code
+   right:
+   - tests deleted, skipped, marked pending, or narrowed with an
+     only-this-test flag;
+   - assertions loosened: an exact match turned into "contains" or "is
+     truthy", a check removed, a tolerance widened;
+   - expected values edited to match the new output, with no reason given;
+   - production code that special-cases test inputs or returns hardcoded
+     values;
+   - a mock or stub added over the very code that was failing;
+   - errors caught and swallowed, so the failing path no longer throws;
+   - coverage thresholds lowered, files excluded, or a CI step allowed to
+     fail.
+
+   Each one is a finding unless the change states why it was right. A
+   suite that went green this way is worse than a red one.
+10. **Check the tests themselves where a bug would spread.** For code many
+    other modules depend on (shared calculation, date or money handling,
+    permission helpers, parsers), a few example tests can all pass while
+    the rule is wrong for inputs nobody picked. Find how many modules
+    import it, and where that number is high, suggest one of two checks:
+    a **property test**, which states a rule that must hold for every input
+    (a total never goes negative, parsing then printing gives back the
+    input) and tries many generated inputs; or a **mutation test run**
+    scoped to that module, which makes small deliberate faults in the code
+    and reports any the tests don't catch. Suggest them only there, never
+    across the whole codebase.
+11. **Don't let the suite bloat.** More tests are not more safety: each one
+    costs run time and maintenance, and a large suite of shallow tests hides
+    the few that matter. When the change adds tests, or the area already
+    has many, list the ones that add nothing: the same behaviour already
+    checked at the same or a lower tier, tests of private details that
+    break on any refactor, snapshots nobody reads, assertions the framework
+    or a type already guarantees. Recommend removing them in the plan.
+12. **Say what is deliberately not being tested, and why.** An explicit "not
+    worth a test, here is what covers it instead — a type, a constraint, an
+    existing higher-tier test" is part of the plan, and it stops the same
+    question being reopened at every review.
+13. **Handle a missing test setup as a finding, not a task.** If the project
+    has no runner and the change needs a test, report that absence and propose
+    a concrete minimal setup: the runner, the configuration, the narrowest
+    scope that works, mirroring any convention a sibling project already uses
+    rather than inventing one. Then **ask before creating any files** —
+    adding a runner has lock-file and CI consequences and is a project-level
+    decision, not a side effect of a feature change.
+14. **Split the list in two.** **Must exist before this ships** and **worth
+    adding later**. The first list has to be short enough to actually get
+    written; if it has grown past a handful, the ranking in step 3 was not
+    applied honestly.
+15. **Name the gaps plainly.** If a risk cannot be covered at any tier the
     project has, say so and name the manual verification that substitutes for
     it. An honest gap beats a test that looks like coverage and is not.
-11. **Write the doc** to
+16. **Write the doc** to
     `docs/test-plan/YYYY-MM-DD-<scope-slug>-test-plan.md` in the user's
     project (create `docs/test-plan/` if it doesn't exist).
-12. **Self-review.** Check that no planned test mocks away the thing it
+17. **Self-review.** Check that no planned test mocks away the thing it
     exists to catch, that every allow/deny rule is asserted in both
-    directions, and that nothing on the must-exist list is already guaranteed
-    by a type or a constraint.
-13. **User review gate.** Point the user to the file and ask them to review
+    directions, that nothing on the must-exist list is already guaranteed
+    by a type or a constraint, that a bug fix's test is planned to be seen
+    failing first, and that every silent-failure finding names the line.
+18. **User review gate.** Point the user to the file and ask them to review
     before treating it as final. This skill plans tests; writing them is the
     next step, in whatever testing workflow the project already uses.
 
@@ -115,11 +172,15 @@ than one that quietly implies everything is covered.
 ## 2. Risks, Sorted by Cost × Silence
 ## 3. Must Exist Before This Ships
 
-| Test | Tier | Behaviour it protects | Key assertion |
-|---|---|---|---|
+| Test | Tier | Behaviour it protects | Key assertion | Seen failing first? |
+|---|---|---|---|---|
 
-## 4. Worth Adding Later
-## 5. Deliberately Not Tested, and What Covers It Instead
-## 6. Gaps No Available Tier Covers (and the manual check that substitutes)
-## 7. Test Infrastructure Needed — Requires a Decision
+## 4. Who Writes These Tests, and When They May Change
+## 5. Silent-Failure Findings (tests weakened, skipped or worked around)
+## 6. Property or Mutation Checks for Widely Used Code
+## 7. Worth Adding Later
+## 8. Redundant Tests to Remove
+## 9. Deliberately Not Tested, and What Covers It Instead
+## 10. Gaps No Available Tier Covers (and the manual check that substitutes)
+## 11. Test Infrastructure Needed — Requires a Decision
 ```

@@ -32,7 +32,8 @@ reciting a generic vulnerability list.
 2. **Clarifying questions.** Ask one at a time. What distinct roles or
    tenants exist? Is there a privileged path (admin console, background job,
    support tool)? Is this pre-launch, or live with real user data? Any area
-   already known to be weak?
+   already known to be weak? Do coding agents or CI jobs work on this repo
+   with credentials of their own?
 3. **Map the trust boundary.** From the code, list every entry point an
    attacker can reach while ignoring the UI entirely — public routes, remote
    procedure endpoints, direct database access from a client. A check
@@ -75,28 +76,58 @@ reciting a generic vulnerability list.
    build-time public prefix ships to every client no matter how it is stored.
    Confirm no privileged credential wears one, that none are logged, and that
    server-only modules are unreachable from client code.
-9. **Before proposing any new control, find the existing one.** The default
-   failure of a security review is that it ends in new mechanism. New
-   mechanism is itself attack surface, and a control duplicating one already
-   in place is worse than nothing — two places now encode the same rule, and
-   they will drift apart. For each gap, trace what the system already does
-   with that request and show whether it is genuinely unmet. "This needs no
-   change, and here is the line that already enforces it" is a complete
-   finding, not a failure to deliver. Only once a gap is shown to be real,
-   recommend the smallest thing that closes it, naming which existing
-   mechanism was checked and why it falls short.
-10. **Rank the findings.** Two groups, in this order: **exploitable now**,
+9. **Check the agent and automation setup.** Coding agents and CI jobs are
+   privileged paths too, and they read content anyone can write: issues,
+   pull request text, dependencies, web pages. Read the CI workflows, any
+   agent configuration and instruction files, and the scripts or containers
+   agents run in. Then check:
+   - **Credentials match the job's output.** Each job or agent gets only
+     the access its result needs: a token for one repository, write access
+     only where it writes, and nothing granted "for now" because a run
+     failed. A workflow with no permissions block may be running with broad
+     defaults; say which.
+   - **The agent that writes code can't deploy it.** Deploy and production
+     credentials live in a separate step that runs after review or merge,
+     never in the environment where code is written or tests run.
+   - **Secrets stay out of the agent's reach.** No secrets in environment
+     variables, files in the working tree, or logs the agent can read.
+     Short-lived tokens, or a proxy that adds credentials outside the
+     agent's environment, are the safe pattern.
+   - **Untrusted text can't reach a privileged step.** A job that reads
+     issue or pull request content, or checks out a contributor's code,
+     must not also hold write or deploy credentials. Private data,
+     untrusted input and a way to send data out, together in one job, is
+     the exploitable pattern.
+   - **Limits are enforced outside the model.** Allowed commands, spending
+     caps and network rules belong in configuration, hooks or the platform,
+     not only in instructions the model is asked to follow. Check whether
+     an agent can edit the files that set its own limits, such as workflow
+     files, hook settings or ownership rules, without a human review.
+
+   If the repository has no CI and no agent setup, say so in one line and
+   move on.
+10. **Before proposing any new control, find the existing one.** The default
+    failure of a security review is that it ends in new mechanism. New
+    mechanism is itself attack surface, and a control duplicating one already
+    in place is worse than nothing — two places now encode the same rule, and
+    they will drift apart. For each gap, trace what the system already does
+    with that request and show whether it is genuinely unmet. "This needs no
+    change, and here is the line that already enforces it" is a complete
+    finding, not a failure to deliver. Only once a gap is shown to be real,
+    recommend the smallest thing that closes it, naming which existing
+    mechanism was checked and why it falls short.
+11. **Rank the findings.** Two groups, in this order: **exploitable now**,
     and **hardening**. For each exploitable finding give the file and line,
     the concrete sequence of requests that exploits it, and the smallest fix
     that closes it. Don't pad the first group to look productive.
-11. **Write the doc** to
+12. **Write the doc** to
     `docs/security/YYYY-MM-DD-<scope-slug>-security-review.md` in the user's
     project (create `docs/security/` if it doesn't exist).
-12. **Self-review.** Check that every finding traces to code actually read,
+13. **Self-review.** Check that every finding traces to code actually read,
     and that every exploit sequence is one you could walk through step by
     step. If nothing was found, say which taxonomy items were actually tried
     and what was left unexplored — never declare the code secure.
-13. **User review gate.** Point the user to the file and ask them to review
+14. **User review gate.** Point the user to the file and ask them to review
     before treating it as final. This skill reports findings; it does not
     apply fixes unless the user asks for them separately.
 
@@ -113,5 +144,6 @@ reciting a generic vulnerability list.
 ## 4. Already Enforced — No Change Needed
 ## 5. Hardening Opportunities
 ## 6. Silent-Failure Risks
-## 7. Not Reviewed / Low Confidence
+## 7. Agent & Automation Setup
+## 8. Not Reviewed / Low Confidence
 ```

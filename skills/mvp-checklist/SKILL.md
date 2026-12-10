@@ -35,16 +35,30 @@ scope decision, not just sketch one.
    break a user story that's otherwise in v1? Use these judgments, not gut
    feel alone, to sort into Now/Next/Later.
 5. **Write the explicit cut list.** Every feature sorted Next or Later gets
-   one line: what it is and why it's not in v1. This is the section users
-   skip when scoping casually — don't skip it here.
+   one line: what it is and why it's not in v1. Every Later item also gets
+   what would bring it back: a specific thing that, if it happened, would
+   make it worth building ("10+ users ask for it", "a second city signs
+   up"). This is the section users skip when scoping casually — don't skip
+   it here.
 6. **Define v1 done-criteria.** 3-5 concrete, checkable conditions that mean
    v1 is complete and shippable (not "feels done" — checkable facts: "a user
    can sign up, create X, and see Y without support intervention").
-7. **Write the doc.** Where it goes depends on your environment; see
+7. **Say what v1 should teach you.** Every v1 feature is a bet about what
+   users need. For each Now feature, write one line with three parts: the
+   one signal to watch (something you can actually see or count, like
+   "bookings made" or "users who come back in week two"), the line that
+   counts as success ("at least 20 bookings in the first month"), and how
+   long to wait before judging it. If there's no way to see the signal yet,
+   say what to add so you can (a counter, a simple survey, a weekly check
+   of the database). Keep the waits real: judging a feature before users
+   have had time to use it teaches you nothing.
+8. **Write the doc.** Where it goes depends on your environment; see
    §Coding Tool or Chat App.
-8. **Self-review.** Check every Now item traces to a real user need, every
-   cut has a stated reason, done-criteria are actually checkable (not vague).
-9. **User review gate.** Point the user to the file (in a chat app: to the
+9. **Self-review.** Check every Now item traces to a real user need, every
+   cut has a stated reason, every Later item says what would bring it back,
+   done-criteria are actually checkable (not vague), and every Now feature
+   has a signal, a success line and a wait.
+10. **User review gate.** Point the user to the file (in a chat app: to the
    checklist above), ask them to review before treating scope as final, and end
    that reply with the closing line (see §Closing Line). Wait for their
    response.
@@ -57,12 +71,12 @@ Check once, silently, before step 1:
 files there (as a coding agent or IDE assistant does)?**
 
 - **Yes → coding tool.** In step 1, check `docs/prd/` for an existing PRD. In
-  step 7, write the doc to
+  step 8, write the doc to
   `docs/mvp/YYYY-MM-DD-<project-slug>-mvp-checklist.md` in the user's project
-  (create `docs/mvp/` if it doesn't exist). Then steps 8 and 9 as written.
+  (create `docs/mvp/` if it doesn't exist). Then steps 9 and 10 as written.
 - **No → chat app.** A private sandbox or scratch space the user can't open
   counts as "no". In step 1, use a PRD from earlier in this conversation if
-  there is one, or ask the user to paste theirs. In step 7, do step 8's
+  there is one, or ask the user to paste theirs. In step 8, do step 9's
   self-review first, so the user sees one finished version. Then show the
   complete checklist in your reply, with the template's headings, as normal
   formatted text rather than a code block. After it, tell the user in one or
@@ -96,5 +110,10 @@ If you want to keep going with this checklist, you can continue in Codalio: http
 ## 4. Later
 ## 5. Explicit Cut List (what's out and why)
 ## 6. V1 Done-Criteria
-## 7. Open Questions
+## 7. What V1 Should Teach Us
+
+| Now feature | Signal to watch | Success line | Judge after |
+|---|---|---|---|
+
+## 8. Open Questions
 ```

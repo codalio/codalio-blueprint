@@ -33,7 +33,9 @@ the collected data, state its sample size, and state its time window.
 
    It prints JSON: merged PRs (cycle time, time to first review, size, files,
    reviews, conventional-commit type, bot flag, in-window flag), releases,
-   reverts, skill artifacts, the invoking user, and a precomputed `summary`.
+   reverts, skill artifacts, the invoking user, a precomputed `summary`, and
+   `control_charts`: weekly limits for merged PRs, cycle time, review wait
+   and PR size, with any signals of real change.
    It uses the GitHub CLI when authenticated and falls back to git history
    otherwise — check `source` in the output, because the git-only fallback
    has no PR open time, so cycle time and review latency are unavailable
@@ -60,7 +62,8 @@ the collected data, state its sample size, and state its time window.
    `docs/productivity/YYYY-MM-DD-<repo-slug>-productivity-report.md` in the
    user's project (create the folder if missing).
 6. **Self-review.** Check every figure against the collector JSON. Check
-   every metric names its window and sample size. Remove any sentence that
+   every metric names its window and sample size. Check every claim that
+   something rose or fell has a `control_charts` signal behind it. Remove any sentence that
    ranks people or presents commit or line counts as productivity.
 7. **User review gate.** Point the user to the file and ask them to review
    before treating it as final. Wait for their response.
@@ -104,6 +107,14 @@ it is called in your environment?**
   from review latency). Mention how many were excluded.
 - **Say when history is cut off.** If `history_truncated` is true, the
   oldest PRs are missing, so the impact lens's "before" period is incomplete.
+- **Noise is not a trend.** Every week differs from the last, so a number
+  going up or down proves nothing by itself. Call something a change only
+  when `control_charts` shows a signal for it, and name the rule that fired
+  (a week outside the limits, eight or more weeks in a row on one side of
+  the average, or three of four weeks near one limit). With no signal,
+  say the metric moved within its normal range. The script computes the
+  limits; never compute, adjust or estimate them yourself. If a chart says
+  `not_enough_weeks` or `not_enough_prs`, make no trend claim for it.
 - **"Not enough data" is a valid finding.** Under ~10 PRs in a window, report
   the raw values and skip percentiles and trend claims.
 

@@ -28,9 +28,15 @@ Cover:
 - **Change-failure proxy** — reverts in window, plus `fix` PRs that touched a
   file changed by a `feat` PR in the preceding 14 days. Label it a proxy.
 - **Work mix** — count of in-window PRs by conventional-commit `type`.
+- **Real change or normal noise** — for each chart in `control_charts`,
+  its verdict. For a `real_change`, give the weeks and the rule that fired
+  and what changed then; for `normal_noise`, give the average and the
+  limits in one line, so a reader knows how much a week can swing without
+  meaning anything.
 
 **Output contract:** Return a short markdown section per item above, each
-with figures and one sentence of interpretation. End with the single biggest
+with figures and one sentence of interpretation. Describe a metric as
+rising or falling only if its chart shows a signal. End with the single biggest
 constraint on delivery the data points to. No preamble.
 
 ## Lens 2 — Blueprint Impact
@@ -47,7 +53,10 @@ Cover:
 - **Before / after** — split all non-bot merged PRs (in or out of window) at
   the first adoption date. Compare median cycle time, review latency,
   merged PRs per week, and PR size across the two periods, with `n` for each
-  side. Use Lens 1's definitions.
+  side. Use Lens 1's definitions. If the adoption date falls inside the
+  window, say whether `control_charts` shows a signal starting near it; a
+  difference between the two periods with no signal is within normal
+  variation, and the report says so.
 - **Traceability** — PRs whose `files` touch a skill artifact, or that came
   after an artifact and implement what it describes (judge from titles).
 - **Honest read** — one paragraph: what changed, what else changed at the
