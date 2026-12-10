@@ -171,6 +171,9 @@ this** starts that skill for real, on your own project.
 
 ## What it reads and sends
 
+The pane runs only on your computer, inside Claude Code. It has no server of
+its own, sends nothing to Codalio and collects no usage data.
+
 - It reads the file names in your project's `docs/` folder, and a document's
   text when you open it. Code Quality reads the latest quality report and MVP
   progress file to show their numbers.
@@ -184,8 +187,27 @@ this** starts that skill for real, on your own project.
   pane remembers the app's link on this computer.
 - When you use the app, it asks Claude through your own Claude account, the
   same as a chat would.
-- It notes which Blueprint skills ran and whether code changed, to suggest the
-  next step. That record lasts for the session only.
+- It watches three kinds of Claude actions in your session: running a skill,
+  editing a file and writing a file. From them it notes only the skill's name
+  and the file's path, to know which step you finished and when a document
+  appeared in `docs/`. It never blocks or changes these actions. That record
+  lasts for the session only.
+- It keeps the Blueprint for Founders app's link on this computer, so the
+  same app opens next time. Nothing else is saved.
+
+### What you're asked to approve
+
+- **Installing the pane.** The desktop app shows **Can run code without
+  asking**, as it does for every plugin with code of its own. The list above
+  is everything that code does.
+- **Each button press.** A button sends its request into the chat, labelled
+  with the button you pressed, and Claude then works the same way as when you
+  type. Claude Code asks before running a command or editing a file, as
+  usual.
+- **Blueprint for Founders.** The app declares three things it needs from
+  Claude: answers from Claude, downloading your documents as files, and
+  turning speech into text when you press the microphone. Claude may ask you
+  to allow them when you first open it.
 
 ## Update or remove it
 
