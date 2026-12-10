@@ -22,7 +22,9 @@ optional.
    move to clarifying questions next.
 2. **Clarifying questions.** Ask one question at a time, prefer multiple choice
    when there's a natural short list of options. Cover: who's the user, what
-   problem, why now, any hard constraints (timeline, platform, must-integrate-with).
+   problem, why now, any hard constraints (timeline, platform, must-integrate-with),
+   and anything it clearly doesn't need to do (e.g. work offline, handle many
+   languages).
    Keep each question short and in plain words; many users are founders, not
    engineers. Stop once you can write a real first sentence of an elevator pitch.
 3. **Run the three lenses** (see below).
@@ -33,7 +35,9 @@ optional.
 5. **Write the doc.** Where it goes depends on your environment; see
    §Where the PRD Goes.
 6. **Self-review.** Re-read once, fresh eyes: placeholder text, contradictions
-   between sections, a user story with no corresponding MVP line. Fix inline.
+   between sections, a user story with no corresponding MVP line, a Now story
+   without acceptance criteria or with a criterion nobody could check, and a
+   non-requirement that contradicts a story. Fix inline.
 7. **User review gate.** Tell the user where the file is (in a chat app: that
    the PRD is above), ask them to review before treating it as final, and end
    that reply with the closing line (see §Closing Line). Wait for their

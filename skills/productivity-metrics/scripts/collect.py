@@ -33,6 +33,12 @@ BOT_LOGINS = {
 # count as skill adoption, or the skill would measure its own impact.
 SELF_SKILL = "productivity-metrics"
 PR_LIMIT = 10000
+# Process-behavior (XmR) chart: natural limits sit at mean +/- 2.66 x the average
+# moving range. Fewer weekly points than this make the limits too loose to trust.
+XMR_FACTOR = 2.66
+XMR_MIN_POINTS = 6
+XMR_MIN_PRS = 10
+RUN_LENGTH = 8
 
 
 def run(cmd, check=True):
@@ -86,6 +92,112 @@ def summarize(values):
         "median": round(statistics.median(values), 2),
         "p90": round(percentile(values, 90), 2),
     }
+
+
+def weekly_series(prs, since, until):
+    """Full 7-day weeks counted back from `until`; a partial week at the start is dropped.
+
+    Each label is the first calendar day the week covers.
+    """
+    weeks = int((until - since).days // 7)
+    buckets = [[] for _ in range(weeks)]
+    for pr in prs:
+        merged = parse_ts(pr["merged_at"])
+        if not merged:
+            continue
+        index = weeks - 1 - int((until - merged).total_seconds() // (7 * 86400))
+        if 0 <= index < weeks:
+            buckets[index].append(pr)
+    # A week runs from just after (until - 7k days) up to (until - 7(k-1) days)
+    starts = [
+        (until - timedelta(days=7 * (weeks - i)) + timedelta(seconds=1)).date().isoformat()
+        for i in range(weeks)
+    ]
+    return starts, buckets
+
+
+def control_chart(points):
+    """XmR chart over [(week_start, value)], one entry per calendar week, None for no data.
+
+    Signals: a week outside the limits; RUN_LENGTH or more consecutive weeks on
+    one side of the average (a shift); three of four consecutive weeks nearer
+    the same limit than the average (a drift). Weeks without data break runs and
+    moving ranges, so no rule spans a gap. No signal means no change was
+    detected, not that nothing changed: these rules only catch large or lasting shifts.
+    """
+    present = [(i, w, v) for i, (w, v) in enumerate(points) if v is not None]
+    moving = [abs(b[2] - a[2]) for a, b in zip(present, present[1:]) if b[0] == a[0] + 1]
+    if len(present) < XMR_MIN_POINTS or not moving:
+        return {"n": len(present), "verdict": "not_enough_weeks", "min_weeks": XMR_MIN_POINTS}
+    values = [v for _, _, v in present]
+    mean = statistics.mean(values)
+    mr_bar = statistics.mean(moving)
+    upper = mean + XMR_FACTOR * mr_bar
+    # None of these metrics can go below zero, so a limit at or under zero is no limit
+    lower = mean - XMR_FACTOR * mr_bar
+    lower = lower if lower > 0 else None
+    signals = []
+    for _, week, value in present:
+        if value > upper or (lower is not None and value < lower):
+            signals.append({"rule": "outside_limits", "weeks": [week], "value": value,
+                            "side": "above" if value > upper else "below"})
+    run_side, run, last = None, [], None
+    for index, week, value in present + [(None, None, None)]:
+        side = None if value is None or value == mean else ("above" if value > mean else "below")
+        if side and side == run_side and index == last + 1:
+            run.append(week)
+        else:
+            if len(run) >= RUN_LENGTH:
+                signals.append({"rule": "run_one_side", "weeks": run, "side": run_side})
+            run_side, run = side, [week] if side else []
+        last = index
+    by_index = {i: (w, v) for i, w, v in present}
+    for side, limit in (("above", upper), ("below", lower)):
+        if limit is None:
+            continue
+        halfway = (mean + limit) / 2
+        i = 0
+        while i <= len(points) - 4:
+            window = [by_index.get(j) for j in range(i, i + 4)]
+            if all(window) and sum(
+                (v > halfway) if side == "above" else (v < halfway) for _, v in window
+            ) >= 3:
+                signals.append({"rule": "near_limit", "weeks": [w for w, _ in window], "side": side})
+                i += 4  # don't report overlapping windows as separate signals
+            else:
+                i += 1
+    return {
+        "n": len(present),
+        "points": [{"week": w, "value": v} for w, v in points],
+        "average": round(mean, 2),
+        "upper_limit": round(upper, 2),
+        "lower_limit": round(lower, 2) if lower is not None else None,
+        "signals": signals,
+        "verdict": "real_change" if signals else "no_signal",
+    }
+
+
+def control_charts(prs, since, until):
+    """Weekly charts for the headline flow metrics, computed here so the report never estimates them."""
+    starts, buckets = weekly_series(prs, since, until)
+    # Count only PRs inside the charted weeks; the dropped partial week appears in no chart
+    charted = sum(len(week) for week in buckets)
+    if charted < XMR_MIN_PRS:
+        return {"verdict": "not_enough_prs", "prs": charted, "min_prs": XMR_MIN_PRS}
+
+    def median_of(key):
+        def weekly(week):
+            values = [p[key] for p in week if p[key] is not None]
+            return round(statistics.median(values), 2) if values else None
+        return weekly
+
+    metrics = {
+        "merged_prs": lambda week: len(week),
+        "cycle_hours_median": median_of("cycle_hours"),
+        "first_review_hours_median": median_of("first_review_hours"),
+        "size_lines_median": median_of("size"),
+    }
+    return {name: control_chart(list(zip(starts, map(fn, buckets)))) for name, fn in metrics.items()}
 
 
 def gh_available():
@@ -369,6 +481,7 @@ def main():
                 "active_days": len({p["merged_at"][:10] for p in mine}),
             },
         },
+        "control_charts": control_charts(human_window, since, until),
         "prs": prs,
         "releases": releases,
         "reverts": collect_reverts(),

@@ -67,7 +67,7 @@ If these skills help you, please star the repo so other people can find it.
 
 **Before:** "I want to build an app for neighbors to lend and borrow tools instead of everyone buying their own."
 
-**After:** a full PRD — summary, target user, user stories, MVP scope (Now/Next/Later), a lite architecture overview, a lite GTM plan, and open questions — written to `docs/prd/`. See a complete sample run: [`examples/2026-08-06-toolshare-prd.md`](examples/2026-08-06-toolshare-prd.md).
+**After:** a full PRD — summary, target user, user stories with acceptance criteria, MVP scope (Now/Next/Later), what the product will not do, a lite architecture overview, a lite GTM plan, and open questions — written to `docs/prd/`. See a complete sample run: [`examples/2026-08-06-toolshare-prd.md`](examples/2026-08-06-toolshare-prd.md).
 
 ![prd-builder writing the ToolShare PRD](assets/demo-plan.gif)
 
@@ -200,6 +200,35 @@ An excerpt from a real run on this repository, from the team delivery section:
 > **Biggest constraint:** review. Every PR that merged without review did so within 16 hours, and most within minutes. The only PRs that waited were the ones that went to review.
 
 See [`skills/productivity-metrics/SKILL.md`](skills/productivity-metrics/SKILL.md) for the full process and [`references/lenses.md`](skills/productivity-metrics/references/lenses.md) for the lens definitions.
+
+## What it runs and sends
+
+The skills are instructions written in Markdown. The codalio-blueprint plugin
+has no hooks, no MCP servers and no code that runs in the background, and it
+sends nothing to Codalio.
+
+- **Your agent does the work, with its usual permissions.** A skill tells
+  the agent what to read and write. The agent asks you before running a
+  command or changing a file, the same as for any other request.
+- **Reports stay in your project.** Every skill writes one Markdown file to
+  `docs/` (for example `docs/prd/` or `docs/security/`). In a chat app, the
+  document appears in the chat instead.
+- **One script.** productivity-metrics runs
+  [`scripts/collect.py`](skills/productivity-metrics/scripts/collect.py),
+  which reads your git history and, if the GitHub CLI is signed in, your pull
+  requests, reviews and releases through your own GitHub login. It prints
+  the result for the agent to read and sends it nowhere else. It uses only
+  Python's standard library.
+- **Nothing gets installed without asking.** code-quality and test-planning
+  can suggest a tool or a test setup, but they ask before installing
+  anything, adding configuration or changing CI.
+- **One link.** prd-builder and mvp-checklist end their first answer with a
+  link to codalio.com. It's a plain link in the reply: nothing is fetched or
+  sent, and it never goes into your documents.
+
+The [Blueprint pane](mods/blueprint-pane/README.md#what-it-reads-and-sends) is
+a separate plugin with code of its own. Its README lists what it reads and
+sends, and what it asks you to approve.
 
 ## Roadmap
 
