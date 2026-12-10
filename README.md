@@ -28,6 +28,26 @@ in chat apps. Upload them to Claude or Gemini and get your PRD, MVP checklist
 and launch plan right in the chat. See the
 [install guide](docs/blueprint-web.md).
 
+## Prefer buttons? Add the Blueprint pane
+
+In Claude Code (the desktop app's **Code** tab, VS Code or the terminal, not
+the chat tab or claude.ai), the **Blueprint pane** puts the skills behind
+buttons: type an idea and press **Write my PRD**, pick what to look at and
+press **Run security audit**, see your quality score and MVP progress, and
+read every PRD and report the skills wrote. After
+installing the skills as above:
+
+```
+/plugin marketplace update codalio-blueprint
+/plugin install blueprint-pane@codalio-blueprint
+```
+
+Type `/blueprint` to open it, or `/blueprint demo` to see it filled with
+sample data. Its **Create my app** button also publishes **Blueprint for
+Founders**, the planning flow as a web app, in your own Claude account, so you
+can use it on claude.ai and your phone and share it with your team. The [Blueprint pane guide](mods/blueprint-pane/README.md) has the
+desktop app steps and fixes for common problems.
+
 ## What's inside
 
 - **Plan (6):** write a PRD, scope an MVP, plan go-to-market, check an existing architecture against requirements, turn a PRD into a backlog and other docs, or rebuild a PRD from existing code.
@@ -64,6 +84,8 @@ New skills and skill updates land on `main` via normal PRs — nothing auto-pull
 ```
 /plugin marketplace update codalio-blueprint
 ```
+
+If you installed the Blueprint pane, also run `/plugin update blueprint-pane@codalio-blueprint`.
 
 Then run `/reload-plugins` to load the changes into your current session, or just start a new session — either picks up the latest `main`. Auto-update is off by default for custom marketplaces like this one; toggle it on per-plugin via `/plugin` → Marketplaces → select this marketplace → Enable auto-update, if you'd rather not run the update command yourself.
 

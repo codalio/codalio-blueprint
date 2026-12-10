@@ -15,6 +15,20 @@ Thanks for considering a contribution to codalio-blueprint.
 2. Run `bash scripts/validate-manifests.sh` locally — it checks every plugin manifest and `SKILL.md` frontmatter.
 3. Open a PR with a conventional-commit-style title (`feat: ...`, `fix: ...`, `docs: ...`) — this repo uses [release-please](https://github.com/googleapis/release-please) to cut releases from commit history.
 
+## Changing the Blueprint pane
+
+The Blueprint pane in `mods/blueprint-pane/` is a Claude Code mod. Its
+[README](mods/blueprint-pane/README.md) covers how to run your copy. Before
+opening a PR, run `claude plugin validate mods/blueprint-pane` and
+`claude plugin test mods/blueprint-pane`, and try `/blueprint demo` in a
+session. A change to the pane goes in its own PR, like a skill change.
+
+The pane also publishes the **Blueprint for Founders** web app, which bakes in
+the text of the prd-builder, mvp-checklist and gtm-plan skills. If you change
+one of those skills, run `node scripts/build-founders-app.mjs` and commit the
+updated `mods/blueprint-pane/hooks/founders-app.ts` in the same PR.
+`bash scripts/validate-manifests.sh` tells you when it's needed.
+
 ## Reporting issues
 
-Open a GitHub issue with what you expected vs. what happened. For skill-behavior issues, include which host (Claude Code, Cursor, Codex, Antigravity, Gemini) you ran it in.
+Open a GitHub issue with what you expected vs. what happened. For skill-behavior issues, include which host (Claude Code, Cursor, Codex, Antigravity, Gemini) you ran it in. For the Blueprint pane, include your Claude Code version (`claude --version`) and whether you used the terminal, the desktop app or VS Code.

@@ -11,3 +11,6 @@ npm-debug.log*
 
 # OS
 .DS_Store
+
+# types Claude Code writes into a mod folder while developing it
+mods/*/.claude-plugin/types/

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blueprint for Founders</title>
+<meta name="claude:search" content="A guided app that turns a product idea into a product requirements document (PRD), a V1 scope and a launch & go-to-market plan, using Claude and the codalio-blueprint planning skills. You describe your idea, click answers to a few questions, then read, change, copy or download each document. It uses Codalio's look: white sheets on a near-black drafting grid, purple buttons, and a line drawing of a building that rises as the plan comes together. Also known as a PRD generator, product spec builder or startup planning wizard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work for founders: calm, confident, plain words
+   IDEA a drafting sheet in Codalio's colors: a faint grid on Codalio's near-black band, documents pinned on as sheets
+   PICTURE a line drawing of a building that rises as the plan does: foundation (idea), frame (questions), floors (PRD), roof (V1 scope), flag and path (launch plan)
+   COLOUR Codalio's design tokens (codalio.com): black band, Codalio purple for actions, yellow accent for the stage in progress, Codalio greys for text and lines
+   TYPE Geist for titles + Inter for text, as codalio.com
+   LAYOUT dark band with title and full-width drawing, numbered stepper under it, one sheet for the current step; phone stacks title, drawing, sheet */
+:root{color-scheme:light dark;--band:#000000;--grid:rgba(255,255,255,.08);--band-text:#fafafa;--band-muted:#a1a1aa;--purple:#9146ff;--purple2:#7a3be0;--accent:light-dark(#6d28d9,#a78bfa);--sheet:light-dark(#ffffff,#0d0e14);--ink:light-dark(#1e1e1e,#e5e7eb);--muted:light-dark(#4b5563,#9ca3af);--line:light-dark(#e5e7eb,rgba(255,255,255,.16));--soft:light-dark(#f5f5f5,#12131b);--err:#ef4444;--pencil:#ffcc00;--ok:light-dark(#127a4b,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--band);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100%}
+h1,h2,h3{font-family:Geist,Inter,sans-serif;letter-spacing:-.025em;line-height:1.05;text-wrap:balance;margin:0}
+.top{padding:clamp(20px,3vw,36px) max(5vw,16px) 0;color:var(--band-text);max-width:1240px;margin:0 auto}
+.top h1{font-size:clamp(32px,4.4vw,48px);font-weight:800}
+.top p{margin:10px 0 0;max-width:62ch;color:var(--band-muted)}
+.top .brand{display:inline-flex;align-items:center;gap:8px;font:600 13px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--band-muted);margin-bottom:10px}
+.top .brand i{width:10px;height:10px;border-radius:3px;background:var(--purple)}
+.fig{position:relative;height:clamp(150px,22vw,240px);margin-top:12px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.part *{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.2;transition:stroke .4s,stroke-opacity .4s}
+.todo *{stroke:var(--band-text);stroke-opacity:.22;stroke-dasharray:4 7}
+.now *{stroke:var(--pencil);stroke-opacity:1;stroke-dasharray:7 6}
+.done *{stroke:var(--band-text);stroke-opacity:.95}
+.fresh *{stroke-dasharray:4000;stroke-dashoffset:4000;animation:draw 1.6s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.fresh *{animation:none;stroke-dashoffset:0}.part *{transition:none}}
+.steps{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0}
+.steps button{font:600 14px Inter,sans-serif;color:var(--band-text);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:9px 14px;min-height:40px;cursor:pointer}
+.steps button[aria-current=step]{background:var(--purple);color:#fff;border-color:var(--purple)}
+.steps button:disabled{opacity:.55;cursor:default}
+.steps .tick{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-right:8px;border-radius:999px;background:rgba(255,255,255,.12);font-size:12px}
+.steps button[aria-current=step] .tick{background:#fff;color:var(--purple2)}
+.steps .is-done .tick{background:var(--pencil);color:#1e1e1e}
+main{padding:20px max(5vw,16px) 48px}
+.sheet{max-width:880px;margin:0 auto;background:var(--sheet);border-radius:14px;padding:clamp(20px,4vw,40px);box-shadow:0 1px 0 rgba(0,0,0,.08),0 18px 40px -24px rgba(0,0,0,.45)}
+.sheet h2{font-size:clamp(26px,3.2vw,34px);font-weight:800}
+.lead{color:var(--muted);margin:10px 0 18px;max-width:62ch}
+label.cap{display:block;font-weight:600;margin-bottom:6px}
+textarea,input[type=text]{width:100%;font:16px/1.5 Inter,sans-serif;color:var(--ink);background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
+textarea{min-height:130px;resize:vertical}
+textarea:focus,input:focus,button:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--purple) 70%,transparent);outline-offset:2px}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--accent);margin-bottom:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.btn{font:600 16px Inter,sans-serif;min-height:46px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--sheet);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--purple);border-color:var(--purple);color:#fff}
+.btn.primary:hover{background:var(--purple2);border-color:var(--purple2)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.link{background:none;border:0;padding:8px 4px;font:600 15px Inter,sans-serif;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{font:500 14px Inter,sans-serif;padding:8px 12px;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.mic[aria-pressed=true]{border-color:var(--purple);color:var(--accent)}
+.opts{display:grid;gap:10px;margin-top:8px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;font:500 16px Inter,sans-serif;min-height:52px;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--sheet);color:var(--ink);cursor:pointer}
+.opt:hover{border-color:var(--muted)}
+.opt[aria-checked=true]{border-color:var(--purple);background:var(--soft);box-shadow:inset 0 0 0 1px var(--purple)}
+.dot{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--muted)}
+.opt[aria-checked=true] .dot{border:6px solid var(--purple)}
+.count{font-weight:600;color:var(--muted);font-size:14px}
+.qtext{font-size:clamp(22px,2.6vw,28px);margin:6px 0 14px}
+.bar{height:6px;background:var(--soft);border-radius:6px;overflow:hidden;margin:4px 0 18px}
+.bar i{display:block;height:100%;background:var(--purple);border-radius:6px;transition:width .3s}
+.jobs{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px}
+.jobs li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:12px}
+.jobs b{display:block}.jobs small{color:var(--muted);font-size:14px}
+.st{font-size:14px;font-weight:600;white-space:nowrap;color:var(--muted)}
+.st-work{color:var(--accent)}.st-done{color:var(--ok)}
+.spin{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--purple);animation:sp 1s linear infinite}
+.ok{width:22px;height:22px;border-radius:50%;background:var(--ok);display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700}
+.wait{width:20px;height:20px;border-radius:50%;border:2px dashed var(--line)}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);margin:0 0 18px}
+.tabs button{font:600 15px Inter,sans-serif;padding:12px 14px;min-height:46px;border:0;background:none;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--purple)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-bottom:8px}
+.tools .btn{min-height:40px;font-size:14px;padding:8px 14px}
+.doc{font-size:16px}
+.doc h1{font-size:clamp(26px,3vw,32px);margin:0 0 12px}
+.doc h2{font-size:21px;margin:28px 0 8px;padding-top:16px;border-top:1px solid var(--line)}
+.doc h3{font-size:17px;margin:18px 0 6px}
+.doc p,.doc li{max-width:70ch}
+.doc blockquote{margin:0 0 12px;padding:8px 14px;border-left:3px solid var(--purple);color:var(--muted);background:var(--soft);border-radius:0 8px 8px 0}
+.doc table{border-collapse:collapse;font-size:15px;width:100%}
+.doc th,.doc td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.doc code{overflow-wrap:anywhere;background:var(--soft);padding:1px 5px;border-radius:5px}
+.scroll,pre{overflow-x:auto}
+.note{margin:0 0 18px;padding:12px 16px;border-radius:12px;background:var(--soft);border:1px solid var(--line);color:var(--ink)}
+.note.err{border-color:var(--err);border-left-width:4px}
+.empty{text-align:center;padding:32px 12px}
+.empty p{color:var(--muted);max-width:52ch;margin:10px auto 18px}
+.change{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.next{margin-top:28px;padding:18px;border-radius:12px;background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--purple);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.foot{max-width:880px;margin:18px auto 0;color:var(--band-muted);font-size:14px}
+.foot a{color:var(--band-text)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:600px){.change{grid-template-columns:1fr}.jobs li{grid-template-columns:24px minmax(0,1fr)}.jobs .st{grid-column:2}.tools{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="brand"><i></i>Blueprint by Codalio</span>
+  <h1>Blueprint for Founders</h1>
+  <p>Turn your idea into a product plan in three steps: a PRD, a V1 scope and a launch plan. Answer a few questions; Claude does the writing with Codalio's open-source planning skills.</p>
+  <div class="fig" aria-hidden="true">
+    <svg viewBox="0 0 1000 240" preserveAspectRatio="xMidYMid meet">
+      <g id="p0" class="part todo"><path d="M40 212H960"/><path d="M330 198H670V212H330Z"/><path d="M330 230H670M330 224V236M670 224V236"/></g>
+      <g id="p1" class="part todo"><path d="M342 198V76M500 198V76M658 198V76"/><path d="M300 76V198M294 76H306M294 198H306"/></g>
+      <g id="p2" class="part todo"><path d="M336 158H664M336 118H664M336 76H664"/><path d="M368 168h40v22h-40zM436 168h40v22h-40zM524 168h40v22h-40zM592 168h40v22h-40zM368 128h40v20h-40zM436 128h40v20h-40zM524 128h40v20h-40zM592 128h40v20h-40zM368 86h40v20h-40zM436 86h40v20h-40zM524 86h40v20h-40zM592 86h40v20h-40z"/></g>
+      <g id="p3" class="part todo"><path d="M322 78L500 28L678 78Z"/><path d="M420 58H580"/></g>
+      <g id="p4" class="part todo"><path d="M500 28V6M500 6L536 14L500 22"/><path d="M484 198V176H516V198"/><path d="M520 212C620 212 700 190 790 160S900 110 945 98M928 92L945 98L934 112"/></g>
+    </svg>
+  </div>
+  <ol class="steps" id="steps" aria-label="Your plan"></ol>
+</header>
+<main>
+  <section class="sheet" id="app" aria-live="polite"><h2>Loading…</h2></section>
+  <p class="foot">Runs the <a href="https://github.com/codalio/codalio-blueprint">codalio-blueprint</a> skills prd-builder, mvp-checklist and gtm-plan (MIT). Claude uses your own Claude account; your work is kept in this browser only.</p>
+</main>
+<script id="bp-data" type="application/json">/*__DATA__*/</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script>
+{
+const D = JSON.parse(document.getElementById('bp-data').textContent)
+const KEY = 'bp-founders-v1'
+const DOCS = { prd: { label: 'PRD', noun: 'PRD', action: 'Write my PRD', skill: 'prd-builder', file: 'prd' }, mvp: { label: 'V1 scope', noun: 'V1 scope', action: 'Scope your V1', skill: 'mvp-checklist', file: 'v1-scope' }, gtm: { label: 'Launch & go-to-market plan', noun: 'launch plan', action: 'Plan your launch', skill: 'gtm-plan', file: 'launch-plan' } }
+const STAGES = ['Idea', 'Questions', 'PRD', 'V1 scope', 'Launch plan']
+const IDEAS = ['A booking app for dog groomers', 'A marketplace for local tutors', 'A tool that splits shared house bills']
+const blank = () => ({ step: 'idea', idea: '', ideaIsExample: true, name: '', questions: [], answers: [], qi: 0, docs: { prd: '', mvp: '', gtm: '' }, tab: 'prd', example: false, linkSeen: false })
+const app = document.getElementById('app')
+let S = blank(), busy = null, drawn = new Set(), err = '', copied = '', dict = null, dl = null
+
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+const pad = n => String(n).padStart(2, '0')
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` }
+const slug = () => (S.name || 'my-product').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my-product'
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch {} }
+const qa = () => S.questions.map((q, i) => `Q: ${q.q}\nA: ${S.answers[i] || '(no answer)'}`).join('\n\n')
+
+function md(text) {
+  if (!window.marked || !window.DOMPurify) return `<pre>${esc(text)}</pre>`
+  const html = DOMPurify.sanitize(marked.parse(text, { gfm: true }), { FORBID_TAGS: ['style', 'img', 'form', 'input'] })
+  return html.replace(/<table>/g, '<div class="scroll"><table>').replace(/<\/table>/g, '</table></div>')
+}
+
+// Claude, through the page's sample capability.
+let sampleP = null
+const getSample = () => (sampleP ??= (window.claude?.use ? window.claude.use('sample') : Promise.resolve(null)).catch(() => null))
+async function ask(prompt, opts = {}) {
+  const s = await getSample()
+  if (!s) throw { code: 'unavailable' }
+  const r = await s(prompt, { cache: false, modelTier: opts.tier || 'default', onText: opts.onText, signal: opts.signal })
+  return r.text
+}
+function explain(e) {
+  if (e?.name === 'AbortError' || e?.code === 'aborted') return ''
+  if (e?.code === 'unavailable') return 'Claude is only available when this app is open on claude.ai or in the Claude app. You can still read the example PRD.'
+  if (e?.code === 'not_granted') return 'Claude access was turned down. Press the button again and allow it to continue.'
+  if (e?.code === 'rate_limited') return 'Claude is busy right now. Wait a minute, then try again.'
+  return 'Something went wrong talking to Claude. Try again. ' + (e?.message ? `(${e.message})` : '')
+}
+
+// Prompts: the skill text comes straight from the repo, built into this page.
+const P = {
+  questions: idea => `You are running the prd-builder skill from the codalio-blueprint repository, inside a web app for founders. The app shows your clarifying questions as buttons, so return data, not chat.\n\n<skill>\n${D.prdSkill}\n</skill>\n\nDo Process Flow step 2 (clarifying questions) for this idea, all at once:\n<idea>${idea}</idea>\n\nWrite 3 to 5 questions that together cover who the user is, the problem, why now, and hard constraints (timeline, platform, must-integrate-with). Skip what the idea already answers. Each question is short, in plain words for a non-technical founder, with 3 or 4 short answer options specific to this idea. Also suggest a short working name for the product.\n\nReturn only JSON, no code fence: {"name":"...","questions":[{"q":"...","options":["...","..."]}]}`,
+  lens: lens => `You are one lens of the prd-builder skill (codalio-blueprint). Run only this lens.\n\n${lens}\n\n<idea>${S.idea}</idea>\n<answers>\n${qa()}\n</answers>`,
+  synth: out => `You are running the prd-builder skill (codalio-blueprint) inside a web app for founders. The three lenses have run. Do Process Flow step 4 (synthesize) and step 6 (self-review), and return the finished PRD.\n\n<skill>\n${D.prdSkill}\n</skill>\n\n<output-template>\n${D.template}\n</output-template>\n\n<idea>${S.idea}</idea>\n<answers>\n${qa()}\n</answers>\n\n<lens name="Product & Scope">\n${out.product}\n</lens>\n<lens name="Architecture & Data (lite)">\n${out.arch}\n</lens>\n<lens name="GTM (lite)">\n${out.gtm}\n</lens>\n\nReturn only the PRD as markdown, following the output template. Project name: ${S.name || 'pick a short working name'}. Date: ${today()}. No closing line, no file paths, nothing after the PRD.`,
+  doc: key => `You are running the ${DOCS[key].skill} skill (codalio-blueprint) inside a web app for founders, which counts as a chat app. The PRD below is the founder's PRD from this conversation and answers your clarifying questions, so ask none: where something is missing, make a sensible assumption and say so in Open Questions.\n\n<skill>\n${key === 'mvp' ? D.mvpSkill : D.gtmSkill}\n</skill>\n\n<prd>\n${S.docs.prd}\n</prd>\n\nReturn only the finished document as markdown, following the skill's Output Template. Date: ${today()}. No preamble, no closing line, no file paths.`,
+  revise: (key, change) => `Here is a document from the ${DOCS[key].skill} skill (codalio-blueprint) and a change the founder asked for. Apply the change. Keep everything else as it is unless the change requires it, and keep the same headings.\n\n<document>\n${S.docs[key]}\n</document>\n\n<change>${change}</change>\n\nReturn only the full revised document as markdown.`,
+}
+
+// Which stages are done, and which one is in progress.
+function stages() {
+  const past = S.step !== 'idea'
+  const done = [past && !!S.idea, S.step === 'building' || S.step === 'docs', !!S.docs.prd, !!S.docs.mvp, !!S.docs.gtm]
+  if (S.example) return { done: [true, true, true, false, false], now: -1 }
+  let now = { idea: 0, questions: 1, building: 2 }[S.step]
+  if (S.step === 'docs') now = !S.docs.mvp ? 3 : !S.docs.gtm ? 4 : -1
+  return { done, now }
+}
+function drawPlan() {
+  const { done, now } = stages(), first = !drawn.size
+  drawn.add(-1)
+  done.forEach((d, i) => {
+    const g = document.getElementById('p' + i)
+    g.setAttribute('class', 'part ' + (d ? 'done' : i === now ? 'now' : 'todo') + (d && !drawn.has(i) && !first ? ' fresh' : ''))
+    if (d) drawn.add(i)
+  })
+  const target = [null, null, 'prd', 'mvp', 'gtm']
+  document.getElementById('steps').innerHTML = STAGES.map((name, i) => {
+    const can = target[i] && (S.docs[target[i]] || (S.example && i === 2) || (S.docs.prd && !S.example))
+    const cur = S.step === 'docs' ? target[i] === S.tab : i === now
+    return `<li><button class="${done[i] ? 'is-done' : ''}" data-act="${can ? 'tab' : ''}" data-tab="${target[i] || ''}" ${can ? '' : 'disabled'} ${cur ? 'aria-current="step"' : ''}><span class="tick">${done[i] ? '✓' : i + 1}</span>${name}</button></li>`
+  }).join('')
+}
+
+function viewIdea() {
+  const ex = S.ideaIsExample && !S.idea
+  return `<h2>What do you want to build?</h2>
+  <p class="lead">Describe it in a few sentences: who it's for and what problem it solves. Rough is fine.</p>
+  ${err ? `<p class="note err">${esc(err)}</p>` : ''}
+  ${ex ? '<span class="tag">Example idea: replace it with yours</span>' : ''}
+  <label class="sr" for="idea">Your idea</label>
+  <textarea id="idea" placeholder="An app that…">${esc(S.idea || (ex ? D.example.idea : ''))}</textarea>
+  <div class="chips" aria-label="Or start from one of these">${IDEAS.map(i => `<button class="chip" data-act="chip">${esc(i)}</button>`).join('')}
+  <button class="chip mic" id="mic" data-act="mic" aria-pressed="false" ${dict ? '' : 'hidden'}>Speak instead</button></div>
+  <div class="row"><button class="btn primary" data-act="start" ${busy ? 'disabled' : ''}>${busy ? 'Thinking of questions…' : 'Ask me a few questions'}</button>
+  <button class="link" data-act="example">See a finished example PRD</button></div>`
+}
+function viewQuestions() {
+  const q = S.questions[S.qi], a = S.answers[S.qi] || '', other = a && !q.options.includes(a)
+  const last = S.qi === S.questions.length - 1
+  return `<p class="count">Question ${S.qi + 1} of ${S.questions.length}</p>
+  <div class="bar"><i style="width:${Math.round((S.qi + (a ? 1 : 0)) / S.questions.length * 100)}%"></i></div>
+  <h2 class="qtext" id="qh">${esc(q.q)}</h2>
+  <div class="opts" role="radiogroup" aria-labelledby="qh">${q.options.map((o, i) => `<button class="opt" role="radio" aria-checked="${a === o}" data-act="pick" data-i="${i}"><span class="dot"></span>${esc(o)}</button>`).join('')}</div>
+  <label class="cap" for="other" style="margin-top:14px">Or in your own words</label>
+  <input type="text" id="other" value="${other ? esc(a) : ''}" placeholder="Something else…">
+  <div class="row"><button class="btn" data-act="back">Back</button>
+  <button class="btn primary" data-act="next" ${a ? '' : 'disabled'}>${last ? 'Write my PRD' : 'Next question'}</button></div>`
+}
+function viewBuilding() {
+  const b = busy?.jobs || {}
+  const row = (k, name, what) => { const s = b[k] || 'wait'; return `<li>${s === 'work' ? '<span class="spin"></span>' : s === 'done' ? '<span class="ok">✓</span>' : '<span class="wait"></span>'}<span><b>${name}</b><small>${what}</small></span><span class="st st-${s}">${s === 'work' ? 'Working…' : s === 'done' ? 'Done' : 'Waiting'}</span></li>` }
+  return `<h2>Writing your PRD</h2>
+  <p class="lead">Three planning passes look at your idea from different angles at the same time, then Claude puts them together into one document. This takes about a minute.</p>
+  ${err ? `<p class="note err">${esc(err)}</p><div class="row"><button class="btn primary" data-act="build">Try again</button><button class="btn" data-act="toq">Back to the questions</button></div>` : ''}
+  <ul class="jobs">${row('product', 'Product and scope', 'Who it is for, what they can do, what goes in version 1')}${row('arch', 'Data and building blocks', 'The main things the app stores, and what could be hard to build')}${row('gtm', 'Launch and go-to-market', 'Who signs up first and how to reach them')}${row('synth', 'Putting it together', 'One PRD, checked for gaps and contradictions')}</ul>
+  ${busy?.preview ? `<div class="doc" style="margin-top:22px">${md(busy.preview)}</div>` : ''}
+  ${err ? '' : '<div class="row"><button class="btn" data-act="cancel">Cancel</button></div>'}`
+}
+function viewDocs() {
+  const key = S.tab, text = S.example ? D.example.prd : S.docs[key], gen = busy?.doc === key
+  const tabs = Object.entries(DOCS).map(([k, d]) => `<button role="tab" aria-selected="${k === key}" data-act="tab" data-tab="${k}" ${S.example && k !== 'prd' ? 'disabled' : ''}>${d.label}${S.docs[k] && !S.example ? ' ✓' : ''}</button>`).join('')
+  let body
+  if (S.example) body = `<p class="note">This is a real example from the prd-builder skill, for an app called ToolShare. <button class="link" data-act="restart">Start with my own idea</button></p>${md(text)}`
+  else if (gen) body = `<p class="note">Writing your ${DOCS[key].noun} from the PRD…</p>${busy.preview ? md(busy.preview) : ''}`
+  else if (!text) body = `<div class="empty"><h2>${key === 'mvp' ? 'Decide what goes in version 1' : 'Plan how you will launch'}</h2><p>${key === 'mvp' ? 'The mvp-checklist skill reads your PRD and lists what ships first, what waits, what is cut and why, and when version 1 counts as done.' : 'The gtm-plan skill reads your PRD and plans positioning, your best channels, pricing and the launch steps.'}</p><button class="btn primary" data-act="make" ${busy ? 'disabled' : ''}>${DOCS[key].action}</button></div>`
+  else body = md(text)
+  const tools = text && !gen ? `<div class="tools"><button class="btn" data-act="copy">${copied === key ? 'Copied' : 'Copy'}</button>${dl ? '<button class="btn" data-act="download">Download .md</button>' : ''}${S.example ? '' : '<button class="btn" data-act="restart">Start over</button>'}</div>` : ''
+  const after = text && !gen && !S.example ? `
+    <form class="change" data-act="revise"><label class="sr" for="chg">Ask for a change</label><input type="text" id="chg" placeholder="Ask for a change, e.g. make version 1 smaller" ${busy ? 'disabled' : ''}><button class="btn" ${busy ? 'disabled' : ''}>${busy?.doc === 'revise' ? 'Changing…' : 'Change it'}</button></form>
+    ${key !== 'gtm' ? `<div class="next"><span>${key === 'prd' ? 'Next: decide what goes in version 1.' : 'Next: plan how you will launch.'}</span><button class="btn primary" data-act="tab" data-tab="${key === 'prd' ? 'mvp' : 'gtm'}">${key === 'prd' ? DOCS.mvp.action : DOCS.gtm.action}</button></div>` : ''}
+    ${key === 'prd' ? '<p class="lead" style="margin-top:18px">If you want to keep going with this PRD, you can continue in Codalio: <a href="https://codalio.com/?utm_source=blueprint&amp;utm_medium=claude&amp;utm_campaign=prd-builder" rel="noopener">codalio.com</a></p>' : ''}` : ''
+  return `<div class="tabs" role="tablist">${tabs}</div>${err ? `<p class="note err">${esc(err)}</p>` : ''}${tools}<div class="doc" role="tabpanel">${body}</div>${after}`
+}
+
+function render() {
+  if (S.step === 'questions' && !S.questions.length) S.step = 'idea'
+  app.innerHTML = S.example ? viewDocs() : { idea: viewIdea, questions: viewQuestions, building: viewBuilding, docs: viewDocs }[S.step]()
+  drawPlan()
+}
+const set = patch => { Object.assign(S, patch); save(); render() }
+
+async function start() {
+  const box = document.getElementById('idea'), idea = box.value.trim()
+  if (idea.length < 12) { err = 'Tell me a little more about your idea first: who it is for and what it does.'; return render() }
+  err = ''; S.idea = idea; busy = { q: true }; render()
+  try {
+    const text = await ask(P.questions(idea), { tier: 'default' })
+    const data = JSON.parse((text.match(/\{[\s\S]*\}/) || ['{}'])[0])
+    const qs = (data.questions || []).filter(q => q && q.q && Array.isArray(q.options) && q.options.length).slice(0, 5)
+    if (!qs.length) throw { message: 'no questions came back' }
+    busy = null; set({ step: 'questions', name: String(data.name || '').slice(0, 40), questions: qs.map(q => ({ q: String(q.q), options: q.options.slice(0, 4).map(String) })), answers: [], qi: 0 })
+  } catch (e) { busy = null; err = explain(e); render() }
+}
+async function build() {
+  err = ''; S.step = 'building'; save()
+  const ctl = new AbortController(), out = {}
+  busy = { ctl, jobs: { product: 'work', arch: 'work', gtm: 'work', synth: 'wait' }, preview: '' }; render()
+  try {
+    await Promise.all(['product', 'arch', 'gtm'].map(async k => { out[k] = await ask(P.lens(D.lenses[k]), { signal: ctl.signal }); busy.jobs[k] = 'done'; render() }))
+    busy.jobs.synth = 'work'; render()
+    let t = 0
+    const prd = await ask(P.synth(out), { signal: ctl.signal, onText: ({ text }) => { busy.preview = text; if (Date.now() - t > 400) { t = Date.now(); render() } } })
+    busy = null; S.docs.prd = prd.trim(); set({ step: 'docs', tab: 'prd' })
+  } catch (e) { const m = explain(e); busy = m ? { jobs: busy?.jobs } : null; err = m; if (!m) S.step = 'questions'; render() }
+}
+async function make(key, change) {
+  err = ''; busy = { doc: change ? 'revise' : key, preview: '' }; render()
+  let t = 0
+  try {
+    const text = await ask(change ? P.revise(key, change) : P.doc(key), { onText: ({ text }) => { if (!change) { busy.preview = text; if (Date.now() - t > 400) { t = Date.now(); render() } } } })
+    busy = null; S.docs[key] = text.trim(); set({})
+  } catch (e) { busy = null; err = explain(e); render() }
+}
+
+app.addEventListener('click', async ev => {
+  const el = ev.target.closest('[data-act]'); if (!el || el.tagName === 'FORM') return
+  const act = el.dataset.act
+  if (act === 'chip') { set({ idea: el.textContent, ideaIsExample: false }); document.getElementById('idea').focus() }
+  if (act === 'start') start()
+  if (act === 'example') set({ example: true, tab: 'prd' })
+  if (act === 'restart') { if (S.example) return set({ example: false }); if (el.dataset.sure) { busy = null; err = ''; S = blank(); S.ideaIsExample = false; save(); return render() } el.dataset.sure = 1; el.textContent = 'Sure? This clears your plan' }
+  if (act === 'pick') { S.answers[S.qi] = S.questions[S.qi].options[+el.dataset.i]; set({}) }
+  if (act === 'back') S.qi ? set({ qi: S.qi - 1 }) : set({ step: 'idea' })
+  if (act === 'next') S.qi < S.questions.length - 1 ? set({ qi: S.qi + 1 }) : build()
+  if (act === 'build') build()
+  if (act === 'toq') { busy = null; err = ''; set({ step: 'questions' }) }
+  if (act === 'cancel') busy?.ctl?.abort()
+  if (act === 'tab' && el.dataset.tab) { err = ''; copied = ''; set({ step: S.example ? S.step : 'docs', tab: el.dataset.tab }) }
+  if (act === 'make') make(S.tab)
+  if (act === 'copy') { try { await navigator.clipboard.writeText(S.example ? D.example.prd : S.docs[S.tab]); copied = S.tab } catch { copied = '' } render() }
+  if (act === 'download' && dl) { const name = `${S.example ? 'toolshare' : slug()}-${DOCS[S.tab].file}.md`; try { await dl.save({ filename: name, data: S.example ? D.example.prd : S.docs[S.tab] }) } catch {} }
+  if (act === 'mic' && dict) {
+    const d = dict
+    if (el.getAttribute('aria-pressed') === 'true') return d.stop().catch(() => {})
+    const box = document.getElementById('idea'); if (S.ideaIsExample && !S.idea) box.value = ''
+    d.onPartial(({ text }) => { box.placeholder = text })
+    d.onFinal(({ text }) => { box.value = (box.value + ' ' + text).trim(); S.idea = box.value; S.ideaIsExample = false; save() })
+    d.onState(({ state }) => { el.setAttribute('aria-pressed', state === 'listening'); el.textContent = state === 'listening' ? 'Stop listening' : 'Speak instead' })
+    d.start().catch(() => {})
+  }
+})
+document.getElementById('steps').addEventListener('click', ev => { const b = ev.target.closest('button[data-act=tab]'); if (b && b.dataset.tab) { err = ''; set({ step: S.example ? S.step : 'docs', tab: b.dataset.tab }) } })
+app.addEventListener('input', ev => {
+  if (ev.target.id === 'idea') { S.idea = ev.target.value; S.ideaIsExample = false; save() }
+  if (ev.target.id === 'other') { S.answers[S.qi] = ev.target.value.trim(); save(); const n = app.querySelector('[data-act=next]'); if (n) n.disabled = !S.answers[S.qi]; app.querySelectorAll('.opt').forEach(o => o.setAttribute('aria-checked', 'false')) }
+})
+app.addEventListener('submit', ev => { ev.preventDefault(); const v = document.getElementById('chg')?.value.trim(); if (v && !busy) make(S.tab, v) })
+
+function boot(hot) {
+  let local = null
+  try { local = JSON.parse(localStorage.getItem(KEY)) } catch {}
+  if (local && local.docs) S = Object.assign(blank(), local)
+  else if (hot && hot.docs) S = Object.assign(blank(), hot)
+  if (S.step === 'building') S.step = S.docs.prd ? 'docs' : 'questions'
+  render()
+  const use = name => (window.claude?.use ? window.claude.use(name) : Promise.resolve(null)).catch(() => null)
+  use('dictation').then(d => { dict = d; if (d) render() })
+  use('downloads').then(d => { dl = d; if (d) render() })
+}
+window.claude?.hot?.snapshot?.(() => S)
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {})
+}
+</script>
+</body>
+</html>
