@@ -70,7 +70,7 @@ processing, or dealing with strangers outside the neighborhood.
 
 ## 5. Non-requirements (what this product will not do)
 
-- **No payments or rental fees.** Lending is a free favor between neighbors.
+- **No rental fees.** Lending is a free favor between neighbors.
 - **No shipping or delivery.** Borrower and owner meet in person.
 - **Messages don't need to arrive instantly.** Seeing a new message on the next refresh is fine.
 - **No multi-city launch.** One neighborhood at a time.
@@ -122,7 +122,7 @@ first 60 days.
 
 - What happens if a tool is damaged or not returned — is a deposit/protection flow required for MVP or genuinely deferrable to Later?
 - Should a Neighborhood be self-declared by the user or verified against an address?
-- Is cross-neighborhood borrowing ever allowed, or is it strictly scoped to one's own neighborhood for MVP?
+- After MVP, should borrowing across neighborhoods be allowed, or stay limited to one's own neighborhood? (MVP search shows only the borrower's own neighborhood.)
 
 ## 9. Appendix: Assumptions
 

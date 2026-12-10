@@ -28,11 +28,16 @@ Cover:
 - **Change-failure proxy** — reverts in window, plus `fix` PRs that touched a
   file changed by a `feat` PR in the preceding 14 days. Label it a proxy.
 - **Work mix** — count of in-window PRs by conventional-commit `type`.
-- **Real change or normal noise** — for each chart in `control_charts`,
-  its verdict. For a `real_change`, give the weeks and the rule that fired
-  and what changed then; for `normal_noise`, give the average and the
-  limits in one line, so a reader knows how much a week can swing without
-  meaning anything.
+- **Real change or not detected** — first check `control_charts.verdict`.
+  If it's `not_enough_prs`, there are no charts: say too few PRs fell in
+  full weeks of the window to chart, and stop. Otherwise `control_charts`
+  holds one chart per metric; give each one's verdict:
+  - `real_change`: the weeks, the rule that fired, and what changed then.
+  - `no_signal`: the average and the limits in one line, so a reader
+    knows how much a week can swing on its own. Say no change was
+    detected, not that nothing changed: the rules only catch large or
+    lasting shifts.
+  - `not_enough_weeks`: no data for that metric; make no claim.
 
 **Output contract:** Return a short markdown section per item above, each
 with figures and one sentence of interpretation. Describe a metric as
@@ -54,9 +59,12 @@ Cover:
   the first adoption date. Compare median cycle time, review latency,
   merged PRs per week, and PR size across the two periods, with `n` for each
   side. Use Lens 1's definitions. If the adoption date falls inside the
-  window, say whether `control_charts` shows a signal starting near it; a
-  difference between the two periods with no signal is within normal
-  variation, and the report says so.
+  window, say whether `control_charts` shows a signal starting near it. A
+  signal is evidence of a change. No signal is inconclusive, not evidence
+  of no change: the charts cover only full weeks of the window and need
+  several weeks to fire, so they miss most modest shifts. If
+  `control_charts` is `not_enough_prs` or a chart is `not_enough_weeks`,
+  treat it as no data.
 - **Traceability** — PRs whose `files` touch a skill artifact, or that came
   after an artifact and implement what it describes (judge from titles).
 - **Honest read** — one paragraph: what changed, what else changed at the

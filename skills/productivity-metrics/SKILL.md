@@ -112,9 +112,12 @@ it is called in your environment?**
   when `control_charts` shows a signal for it, and name the rule that fired
   (a week outside the limits, eight or more weeks in a row on one side of
   the average, or three of four weeks near one limit). With no signal,
-  say the metric moved within its normal range. The script computes the
-  limits; never compute, adjust or estimate them yourself. If a chart says
-  `not_enough_weeks` or `not_enough_prs`, make no trend claim for it.
+  say no change was detected, and that this is inconclusive, not proof
+  that nothing changed: the rules only catch large or lasting shifts, so a
+  real change can pass without a signal. The script computes the limits;
+  never compute, adjust or estimate them yourself. `not_enough_prs` (for
+  all charts) and `not_enough_weeks` (for one chart) mean no data: make no
+  trend claim, either way.
 - **"Not enough data" is a valid finding.** Under ~10 PRs in a window, report
   the raw values and skip percentiles and trend claims.
 

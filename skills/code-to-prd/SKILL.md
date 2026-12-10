@@ -37,7 +37,7 @@ README against the code?
 2. **Infer the target user and problem.** From what the code lets a user do
    and how it's structured (auth model, roles, domain language in the code),
    infer who this is built for and what problem it solves. Mark this
-   inferred, not confirmed — it belongs in step 6's assumptions unless the
+   inferred, not confirmed — it belongs in step 8's assumptions unless the
    user confirms it.
 3. **Infer user stories.** Derive 5-10 "As a [user], I want [capability] so
    that [benefit]" stories from what the code actually implements — each
@@ -46,25 +46,43 @@ README against the code?
 4. **Infer current scope.** What's actually built and working today reads as
    the current MVP scope. Note anything that looks unfinished, feature-
    flagged off, or stubbed — that's a signal, not necessarily "in scope."
-5. **Architecture overview.** Core entities and their relationships as they
+5. **Infer acceptance criteria from the code.** For each story in the
+   current scope, write 2-4 "When [situation], [what happens]" criteria, in
+   the prd-builder format, from what the code enforces: validations and
+   required fields, error handling and the messages users see, permission
+   and ownership checks, and existing tests. Cite the file behind each one.
+   Where the code doesn't decide a case (an empty state, a wrong input, an
+   unauthorized user), don't invent the behaviour: list it in Open
+   Questions as an unanswered edge case. A criterion is what the code does
+   today, which may not be what anyone intended, so the user confirms these
+   in step 11.
+6. **Leave non-requirements to the user.** Code can show what wasn't built,
+   but not what was ruled out on purpose. Don't fill the Non-requirements
+   section from what's missing. Put each likely candidate in Open Questions
+   instead, as a question ("No offline support or sync code exists: is
+   offline use out of scope?"), and leave the section reading "Not yet
+   confirmed: see Open Questions" until the user answers.
+7. **Architecture overview.** Core entities and their relationships as they
    actually exist in the code/schema — this section can be higher-confidence
    than the others since it's read directly from the implementation.
-6. **Flag gaps explicitly.** Anything about intent, target user, or "why"
+8. **Flag gaps explicitly.** Anything about intent, target user, or "why"
    that the code can't answer goes in Open Questions, not into a confident-
    sounding sentence. Never present an inference as a confirmed fact.
-7. **Write the doc** to `docs/prd/YYYY-MM-DD-<project-slug>-prd.md` in the
+9. **Write the doc** to `docs/prd/YYYY-MM-DD-<project-slug>-prd.md` in the
    user's project, using the same output template as `prd-builder` (see
    `../prd-builder/references/lens-prompts.md` §Output Template) so
    reconstructed and freshly-written PRDs look the same — but prefix the
    summary with a note that this was reconstructed from code on `<date>`,
    not authored from a described idea.
-8. **Self-review.** Check every user story traces to real code found in step
-   1, and every inference not directly confirmed by code is either in Open
-   Questions or clearly marked as an assumption.
-9. **User review gate.** Point the user to the file, ask them to confirm or
-   correct the inferences before treating it as final — this doc is a
-   starting point for a conversation, not a finished spec. Wait for their
-   response.
+10. **Self-review.** Check every user story traces to real code found in
+    step 1, every acceptance criterion cites the code that enforces it,
+    the Non-requirements section holds nothing the user hasn't confirmed,
+    and every inference not directly confirmed by code is either in Open
+    Questions or clearly marked as an assumption.
+11. **User review gate.** Point the user to the file, ask them to confirm or
+    correct the inferences before treating it as final — this doc is a
+    starting point for a conversation, not a finished spec. Wait for their
+    response.
 
 ## Update Mode
 
