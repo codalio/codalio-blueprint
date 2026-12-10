@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.6.0](https://github.com/codalio/codalio-blueprint/compare/v0.5.0...v0.6.0) (2026-12-10)
+
+
+### Features
+
+* add the Blueprint pane, a Claude Code mod for the skills ([#45](https://github.com/codalio/codalio-blueprint/issues/45)) ([86c6d55](https://github.com/codalio/codalio-blueprint/commit/86c6d550b8a131c6eb07f179d4a3893749786800))
+* **manifests:** add root plugin.json and keep every manifest in sync ([#42](https://github.com/codalio/codalio-blueprint/issues/42)) ([424c26b](https://github.com/codalio/codalio-blueprint/commit/424c26b75938a37cf5f9f13375a9dc043b774297))
+* run the planning skills in Claude and Gemini chat apps ([#43](https://github.com/codalio/codalio-blueprint/issues/43)) ([e742a8c](https://github.com/codalio/codalio-blueprint/commit/e742a8cafb9e80be853efd8ad4d4bb8ada685a0e))
+* **skills:** sharpen planning, review and metrics skills ([#47](https://github.com/codalio/codalio-blueprint/issues/47)) ([4c55a50](https://github.com/codalio/codalio-blueprint/commit/4c55a502940b201e46081dfcdc55b8ed169d9c90))
+
 ## [0.5.0](https://github.com/codalio/codalio-blueprint/compare/v0.4.0...v0.5.0) (2026-11-24)
 
 

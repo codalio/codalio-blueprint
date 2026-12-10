@@ -1,6 +1,6 @@
 {
 	"name": "codalio-blueprint",
-	"version": "0.5.0",
+	"version": "0.6.0",
 	"description": "Plan-then-review skills for coding agents: turn a product idea into a PRD and GTM plan, then review and measure what gets built for security, performance, regression risk, test coverage and code quality.",
 	"author": {
 		"name": "Codalio",
