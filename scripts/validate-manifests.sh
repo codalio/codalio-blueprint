@@ -45,17 +45,27 @@ done
 
 for skill in skills/*/SKILL.md; do
   [ -f "$skill" ] || continue
-  if node -e "
+  if node - "$skill" <<'NODE'
     const fs = require('fs');
-    const content = fs.readFileSync('$skill', 'utf8');
+    const path = require('path');
+    const skill = process.argv[2];
+    const content = fs.readFileSync(skill, 'utf8');
     const match = content.match(/^---\n([\s\S]*?)\n---/);
-    if (!match) { console.error('$skill: no frontmatter found'); process.exit(1); }
+    if (!match) { console.error(skill + ': no frontmatter found'); process.exit(1); }
     const fm = match[1];
     const nameMatch = fm.match(/^name:\s*(.+)$/m);
     const descMatch = fm.match(/^description:\s*(.+)$/m);
-    if (!nameMatch || !nameMatch[1].trim()) { console.error('$skill: empty or missing name'); process.exit(1); }
-    if (!descMatch || !descMatch[1].trim()) { console.error('$skill: empty or missing description'); process.exit(1); }
-  "; then
+    if (!nameMatch || !nameMatch[1].trim()) { console.error(skill + ': empty or missing name'); process.exit(1); }
+    if (!descMatch || !descMatch[1].trim()) { console.error(skill + ': empty or missing description'); process.exit(1); }
+
+    const name = nameMatch[1].replace(/[ \t]+#.*$/, '').trim().replace(/^(["'])(.*)\1$/, '$2');
+    const folder = path.basename(path.dirname(skill));
+    if (name !== folder) {
+      console.error(skill + ': name "' + name + '" does not match folder "' + folder + '"');
+      process.exit(1);
+    }
+NODE
+  then
     echo "OK: $skill"
   else
     fail=1
