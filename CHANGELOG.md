@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0](https://github.com/codalio/codalio-blueprint/compare/v0.6.0...v0.7.0) (2026-12-14)
+
+
+### Features
+
+* **directory:** add a   plugins/codalio-blueprint folder for Claude's plugin   directory ([#49](https://github.com/codalio/codalio-blueprint/issues/49)) ([31f0afc](https://github.com/codalio/codalio-blueprint/commit/31f0afc3601c887ba462ee703f226028a1c52eb6))
+* **productivity-metrics:** collect data with   git and gh commands instead of a script ([#48](https://github.com/codalio/codalio-blueprint/issues/48)) ([3b98151](https://github.com/codalio/codalio-blueprint/commit/3b981516b71ab8b3f679ad9f4e34b3e553665c44))
+
 ## [0.6.0](https://github.com/codalio/codalio-blueprint/compare/v0.5.0...v0.6.0) (2026-12-10)
 
 
