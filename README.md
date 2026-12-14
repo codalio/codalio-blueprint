@@ -143,12 +143,12 @@ Open a coding agent in the repository you want measured and ask in plain languag
 The agent confirms the repository and time window (the default is the last 90 days), collects the data, runs the lenses, and writes the report. It then asks you to review the report before you treat it as final.
 
 **Requirements:**
-- `git` and Python 3.8+. The collector uses the standard library only.
-- The GitHub CLI (`gh`), authenticated, is optional but recommended. Without it, the collector falls back to local git history. PR open times and reviews are not available in that mode, so cycle time and review latency are reported as unavailable rather than estimated.
+- `git`. Nothing else needs installing.
+- The GitHub CLI (`gh`), authenticated, is optional but recommended. Without it, the skill falls back to local git history. PR open times and reviews are not available in that mode, so cycle time and review latency are reported as unavailable rather than estimated.
 
 ### What it looks at
 
-A collector script, [`scripts/collect.py`](skills/productivity-metrics/scripts/collect.py), gathers the data as JSON. Every figure in the report traces back to it.
+The agent gathers the data with read-only `git` and `gh` commands, following the rules in [`references/collecting.md`](skills/productivity-metrics/references/collecting.md). Every figure in the report traces back to that data, and the report's appendix shows the control-chart values so you can check them.
 
 | Lens | What it measures |
 |---|---|
@@ -158,14 +158,8 @@ A collector script, [`scripts/collect.py`](skills/productivity-metrics/scripts/c
 
 **Data handling:**
 - **Bots and release automation** (for example release-please or Dependabot PRs) are excluded from every figure, and automated reviewers such as Copilot don't count toward review speed. The report says how many were excluded.
-- **One person with several accounts.** The collector merges accounts whose commits share a git author name or email, after applying `.mailmap`. The report states every merge and the evidence behind it, shows how the figures change, and prints the exact `.mailmap` lines to confirm the merge. Run the collector with `--no-merge-identities` to turn merging off.
+- **One person with several accounts.** The skill merges accounts whose commits share a git author name or email, after applying `.mailmap`. The report states every merge and the evidence behind it, shows how the figures change, and prints the exact `.mailmap` lines to confirm the merge. Tell it a merge is wrong and it reports the accounts separately.
 - **Committed evidence only.** The skill reads git and GitHub history. It never reads local agent session history, editor data, or other private files.
-
-To run the collector yourself, run this from the repository root:
-
-```bash
-python3 skills/productivity-metrics/scripts/collect.py --since 2026-07-01 [--until YYYY-MM-DD] [--author LOGIN] [--no-gh] [--no-merge-identities]
-```
 
 ### Guardrails
 
@@ -213,12 +207,10 @@ sends nothing to Codalio.
 - **Reports stay in your project.** Every skill writes one Markdown file to
   `docs/` (for example `docs/prd/` or `docs/security/`). In a chat app, the
   document appears in the chat instead.
-- **One script.** productivity-metrics runs
-  [`scripts/collect.py`](skills/productivity-metrics/scripts/collect.py),
-  which reads your git history and, if the GitHub CLI is signed in, your pull
-  requests, reviews and releases through your own GitHub login. It prints
-  the result for the agent to read and sends it nowhere else. It uses only
-  Python's standard library.
+- **No scripts.** productivity-metrics has the agent run read-only `git`
+  commands and, if the GitHub CLI is signed in, read your pull requests,
+  reviews and releases through your own GitHub login. The agent asks before
+  running them, as usual, and the data goes nowhere but the report.
 - **Nothing gets installed without asking.** code-quality and test-planning
   can suggest a tool or a test setup, but they ask before installing
   anything, adding configuration or changing CI.
