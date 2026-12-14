@@ -14,8 +14,8 @@ apply to any edit made here.
 - **Review:** `secure-coding`, `efficient-coding`, `regression-analysis`,
   `test-planning`
 - **Measure:** `code-quality`, `productivity-metrics`
-- Each skill lives in `skills/<name>/SKILL.md`, with optional `references/`
-  and `scripts/`.
+- Each skill lives in `skills/<name>/SKILL.md`, with optional `references/`.
+  Skills hold Markdown only: no scripts (see the directory folder below).
 - **Mods:** `mods/blueprint-pane/` is a Claude Code mod (a plugin that adds a
   pane to Claude Code's interface) listed as a second plugin in
   `.claude-plugin/marketplace.json`. It runs the skills; it holds no skill
@@ -25,6 +25,12 @@ apply to any edit made here.
   `mods/blueprint-pane/app/template.html` with the prd-builder, mvp-checklist
   and gtm-plan skill text baked in. `scripts/build-founders-app.mjs` writes it
   to `mods/blueprint-pane/hooks/founders-app.ts`; never edit that file by hand.
+- **Directory folder:** `plugins/codalio-blueprint/` is what is submitted to
+  Claude's plugin directory, which takes only Markdown, JSON and images from
+  organizations that aren't Verified. `scripts/build-directory-plugin.mjs`
+  copies `skills/`, `.claude-plugin/plugin.json`, the icon and `LICENSE` into
+  it; never edit those copies by hand. Its `README.md` is written by hand:
+  keep its "What it runs and sends" in step with the root README.
 - The plugin manifests are listed in `scripts/validate-manifests.sh`. They
   must share one version, description and keyword list. The script fails if
   they drift.
@@ -49,6 +55,8 @@ apply to any edit made here.
   "Before" example, `examples/2026-08-06-toolshare-prd.md` or the app
   template,** run `node scripts/build-founders-app.mjs` and commit the result.
   The validator fails otherwise.
+- **After changing any skill,** run `node scripts/build-directory-plugin.mjs`
+  and commit the result. The validator fails otherwise.
 - **After changing a mod,** run `claude plugin validate mods/<name>` and
   `claude plugin test mods/<name>`. The pane draws each button as a card (a
   `Button` holding the `Box` that carries its color), so a desktop shows
