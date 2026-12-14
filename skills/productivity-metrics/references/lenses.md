@@ -1,7 +1,8 @@
 # Productivity Metrics — Lens Prompts
 
-Three independent lenses over the same collector JSON (see `SKILL.md` step 2).
-Each lens receives: the collector JSON, the user's question, and the window.
+Three independent lenses over the same collected data (see `SKILL.md` step 2
+and `references/collecting.md`). Each lens receives: the collected data, the
+user's question, and the window.
 Every lens uses these shared rules:
 
 - Only PRs with `in_window: true` and `is_bot: false` count toward figures,
@@ -116,8 +117,11 @@ always sit next to a flow or collaboration figure. No preamble.
 ## 4. Individual — <subject>
 ## 5. Caveats & Data Gaps
 ## 6. Suggested Next Measurements
+## Appendix — Control Chart Values
+<for each chart: weekly values, average, mean moving range, limits>
 ```
 
 Section 5 collects every small-sample warning, unavailable metric, and
 causation caveat in one place. Section 6 names what would make the next
 report more reliable (e.g. "enable required reviews so review latency exists").
+The appendix lets the user check every control-chart verdict by hand.
