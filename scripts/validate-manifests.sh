@@ -4,6 +4,7 @@ set -euo pipefail
 MANIFESTS=(
   "plugin.json"
   ".claude-plugin/plugin.json"
+  "plugins/codalio-blueprint/.claude-plugin/plugin.json"
   ".claude-plugin/marketplace.json"
   ".codex-plugin/plugin.json"
   ".cursor-plugin/plugin.json"
@@ -175,6 +176,11 @@ fi
 if [ -f scripts/build-founders-app.mjs ]; then
   node scripts/build-founders-app.mjs --check || fail=1
 fi
+
+# plugins/codalio-blueprint/ is the folder submitted to Claude's plugin
+# directory, built from skills/ and .claude-plugin/. It must be rebuilt after
+# any skill changes, and may hold only files the directory accepts.
+node scripts/build-directory-plugin.mjs --check || fail=1
 
 # Metadata: description, keywords and marketplace tags must be identical
 # everywhere they appear, so they can't drift. .claude-plugin/plugin.json is

@@ -18,6 +18,11 @@
         },
         {
           "type": "json",
+          "path": "plugins/codalio-blueprint/.claude-plugin/plugin.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
           "path": ".codex-plugin/plugin.json",
           "jsonpath": "$.version"
         },
