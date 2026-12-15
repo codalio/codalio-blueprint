@@ -25,8 +25,8 @@ the collected data, state its sample size, and state its time window.
    another), the time window (default: last 90 days), and which lenses the
    user cares most about. Run all three regardless — a single lens without
    the others' context misleads — but weight the report toward what was asked.
-2. **Collect.** Follow `references/collecting.md`. It lists the read-only
-   `git` and `gh` commands to run and the exact rules that turn their output
+2. **Collect.** Follow `references/collecting.md`. It says what to read
+   from git and the GitHub CLI, read-only, and the exact rules that turn it
    into the collected data the lenses read:
    - merged PRs, each with cycle time, time to first review, size, files,
      reviews, conventional-commit type, bot flag and in-window flag;
@@ -45,7 +45,7 @@ the collected data, state its sample size, and state its time window.
 
    Accounts that look like one person are merged and listed in
    `identity_groups` with the evidence (`linked_by`). These are logins or
-   emails whose commits share a git author name or email, after `.mailmap`.
+   emails whose commits share a git author name or email, after the repository's mailmap.
    Every PR and review carries a `person` field, so group by `person`, not
    `author`. A merge linked only by a short or common name is a guess:
    - state it in the report;

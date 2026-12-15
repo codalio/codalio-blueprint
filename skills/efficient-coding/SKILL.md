@@ -64,8 +64,8 @@ loud, and fixes that before touching anything below it.
 7. **Dimension 4 — bundle and payload.** Where the client boundary sits
    decides what ships: everything below it, plus everything it imports. Push
    the boundary as far down as possible and keep data fetching and heavy
-   dependencies above it. Weigh any new dependency against what it costs
-   installed and against the few lines of platform code that may cover the
+   dependencies above it. Weigh any new dependency against what it adds
+   to the build and against the few lines of platform code that may cover the
    real need — and prefer something already in the tree over something new.
    Data crossing a server-to-client boundary is a network cost too; passing a
    whole record to display one field ships the whole record, including fields

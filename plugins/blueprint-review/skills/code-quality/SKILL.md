@@ -74,7 +74,7 @@ measured numbers and never change them.
    computed by a tool you brought, with default settings, is a different
    number wearing the same name. Where a metric has no tool in the project,
    name the one to use from `references/metric-model.md`, then **ask before
-   installing anything, adding configuration, or changing CI** — each has
+   adding any tool or dependency, adding configuration, or changing CI** — each has
    lock-file and pipeline consequences and is the team's decision, not a
    side effect of an assessment.
 4. **Measure in stages, and never estimate what a tool should produce.**
@@ -188,7 +188,7 @@ measured numbers and never change them.
     gate verdict is stated before the supporting detail.
 15. **User review gate.** Point the user to the file and ask them to review
     before treating it as final. This skill measures and reports; it does not
-    refactor code, install tools, or change CI unless the user asks for that
+    refactor code, add tools, or change CI unless the user asks for that
     separately.
 
 ## Output Template

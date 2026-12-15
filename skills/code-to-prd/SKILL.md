@@ -95,7 +95,7 @@ the decisions written in the spec from being lost when the code moved on.
    of the Process Flow. For a PRD, list every claim it makes about
    behaviour: each user story, acceptance criterion, Now item,
    non-requirement and data entity. For a README, list every claim a reader
-   would act on: install and setup steps, commands and flags, configuration
+   would act on: setup steps, commands and flags, configuration
    names, listed features, examples.
 2. **Check each claim against the code**, and note anything the code does
    that the document doesn't mention.

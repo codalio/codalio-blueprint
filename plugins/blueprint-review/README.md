@@ -29,8 +29,8 @@ MCP servers and no scripts, and it sends nothing anywhere.
   before running a command or changing a file, the same as for any other
   request.
 - **Reports stay in your project,** in `docs/security/` and `docs/code-quality/`.
-- **Nothing gets installed without asking.** code-quality can suggest a
-  measuring tool, but asks before installing anything or changing CI.
+- **Nothing is added without asking.** code-quality can suggest a measuring
+  tool, but asks before adding any tool or dependency or changing CI.
 - **No advertising.** Neither skill adds links, promotion or tracking to its
   answers or reports.
 

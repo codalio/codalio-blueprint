@@ -211,9 +211,9 @@ sends nothing to Codalio.
   commands and, if the GitHub CLI is signed in, read your pull requests,
   reviews and releases through your own GitHub login. The agent asks before
   running them, as usual, and the data goes nowhere but the report.
-- **Nothing gets installed without asking.** code-quality and test-planning
-  can suggest a tool or a test setup, but they ask before installing
-  anything, adding configuration or changing CI.
+- **Nothing is added without asking.** code-quality and test-planning can
+  suggest a tool or a test setup, but they ask before adding any tool or
+  dependency, adding configuration or changing CI.
 - **No advertising.** No skill adds links, promotion or tracking to its
   answers or to the documents it writes.
 

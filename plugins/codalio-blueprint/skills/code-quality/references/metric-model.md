@@ -52,16 +52,16 @@ alongside.
 | Metric | Formula | Tools | Normalization | Stage |
 |---|---|---|---|---|
 | Test pass rate | tests passed ÷ tests run × 100, on the run triggered by the change. Rerun each failing test once: one that then passes is counted as flaky and kept out of the rate. A flaky test may be an intermittent real bug, so it is never dropped silently: the gate verdict names every flaky test, and a flaky test in changed code is a finding. "In changed code" means the test file changed in the range, or, where per-test coverage exists, the test exercises changed lines. Skipped tests are excluded too, and their count reported | RSpec / Minitest; Jest / Vitest; pytest | % per change, plus the named flaky tests and the skipped count | 1 |
-| Build success | the build, and the type or load check where the stack has one, succeeds on the head commit. Where CI history exists, also report successful builds ÷ build attempts × 100 across the change's runs | the CI pipeline; `tsc --noEmit`; `rails zeitwerk:check`; `mypy` | pass or fail on the head commit; % per change across attempts | 1 |
+| Build success | the build, and the type or load check where the stack has one, succeeds on the head commit. Where CI history exists, also report successful builds ÷ build attempts × 100 across the change's runs | the CI pipeline; the TypeScript compiler's type check without output; Rails' Zeitwerk eager-load check; mypy | pass or fail on the head commit; % per change across attempts | 1 |
 | Reliability rating | letter set by the worst open bug on new code: A none; B minor; C major; D critical; E blocker | SonarQube or equivalent | letter A–E, new code | 1 |
-| Post-merge defect density | bugs traced to the change within a fixed window after merge ÷ (lines merged ÷ 1,000); or ÷ merged changes. Looking back only, so never available at merge time. Tracing bugs to changes through `git blame` misattributes often: whitespace, moved, and reformatted lines take the blame. Report it as low confidence and state the attribution method | issue tracker plus `git blame` | bugs per KLOC, or per merged change | 2 — needs the window (30 days is common) |
+| Post-merge defect density | bugs traced to the change within a fixed window after merge ÷ (lines merged ÷ 1,000); or ÷ merged changes. Looking back only, so never available at merge time. Tracing bugs to changes through git's line-by-line authorship (blame) misattributes often: whitespace, moved, and reformatted lines take the blame. Report it as low confidence and state the attribution method | issue tracker plus git's line-by-line authorship (blame) | bugs per KLOC, or per merged change | 2 — needs the window (30 days is common) |
 
 ## 2. Security (headline)
 
 | Metric | Formula | Tools | Normalization | Stage |
 |---|---|---|---|---|
 | Static analysis findings by severity | findings ÷ lines × 1,000, per severity (critical, high, medium, low) | Brakeman (Rails); Semgrep with an OWASP rule set (JS/TS and others); Bandit (Python) | per KLOC, new code; gate is zero new critical or high | 1 |
-| Dependency vulnerabilities | open advisories in direct and transitive dependencies, split into production and development-only | `npm audit` (production only: `npm audit --omit=dev`); `bundler-audit` (it reports no groups; a vulnerable gem is production when `bundle list --without-group development test` lists it, which includes transitive gems); `pip-audit` (production only: `pip-audit -r` on the production requirements file or the lock file's main group; audit development groups separately) | raw count by severity band, production and development-only reported separately | 1 |
+| Dependency vulnerabilities | open advisories in direct and transitive dependencies, split into production and development-only | the JavaScript package audit, limited to production dependencies; the Ruby advisory audit of the lock file (it reports no groups: a vulnerable library is production when it is in the dependency tree outside the development and test groups, transitive libraries included); the Python advisory audit of the production requirements or the lock file's main group, with development groups audited separately | raw count by severity band, production and development-only reported separately | 1 |
 | Security rating | same letter rule as reliability rating, applied to vulnerabilities | SonarQube or equivalent | letter A–E, new code | 1 |
 
 ### Severity mapping
@@ -76,9 +76,9 @@ counting, and state the mapping in the reproduction section.
 | Bandit | severity HIGH, MEDIUM, LOW (confidence reported separately) | same name, with no critical band; report confidence beside each high |
 | Brakeman | confidence High, Medium, Weak; no severity | High → high, Medium → medium, Weak → low. Say that this band is confidence-based |
 | SonarQube | Blocker, Critical, Major, Minor, Info, or impact High, Medium, Low | Blocker and Critical → critical; Major and High → high; Minor and Medium → medium; Info and Low → low |
-| `npm audit` | critical, high, moderate, low | same name; moderate → medium |
-| `bundler-audit` | criticality High, Medium, Low | use the advisory's CVSS score (last row) to split critical from high; otherwise same name |
-| `pip-audit`, or any advisory without a label | CVSS v3 base score, looked up from the advisory | 9.0–10.0 critical; 7.0–8.9 high; 4.0–6.9 medium; 0.1–3.9 low (the FIRST CVSS v3 rating scale) |
+| JavaScript package audit | critical, high, moderate, low | same name; moderate → medium |
+| Ruby advisory audit | criticality High, Medium, Low | use the advisory's CVSS score (last row) to split critical from high; otherwise same name |
+| Python advisory audit, or any advisory without a label | CVSS v3 base score, looked up from the advisory | 9.0–10.0 critical; 7.0–8.9 high; 4.0–6.9 medium; 0.1–3.9 low (the FIRST CVSS v3 rating scale) |
 
 ## 3. Duplication & maintainability (headline)
 
@@ -112,13 +112,13 @@ these exclusions. Leaving out anything else to lower the number is gaming the me
 | Code smell density | smells ÷ lines × 1,000 | Reek (Ruby, built on Fowler's smell catalog); ESLint; SonarQube | per KLOC | 1 |
 | Error-masking density | empty catch/rescue blocks plus catch-all handlers that swallow the error ÷ lines × 1,000 | RuboCop `Lint/SuppressedException` and `Lint/RescueException`; ESLint `no-empty` (JavaScript has no standard rule for a non-empty catch that swallows the error; say that only empty blocks were counted); Bandit B110 and B112, Ruff `BLE001` | per KLOC | 1 |
 | Refactor share | moved or restructured lines ÷ total changed lines × 100, classified by git move detection (roughly 50% or more token overlap counts as moved) | git history heuristics (custom script), or commits the team tags as refactors | % of changed lines | 3 |
-| Maintainability index | MI = 171 − 5.2·ln(Halstead volume) − 0.23·cyclomatic complexity − 16.2·ln(lines). Rescaled to 0–100 as max(0, MI × 100 ÷ 171). Some tools, radon among them, add a comment-ratio term; say which variant was used | `radon mi` (Python); Visual Studio code metrics (.NET); no mature Ruby or JS equivalent | 0–100 per file or module | 3 |
+| Maintainability index | MI = 171 − 5.2·ln(Halstead volume) − 0.23·cyclomatic complexity − 16.2·ln(lines). Rescaled to 0–100 as max(0, MI × 100 ÷ 171). Some tools, radon among them, add a comment-ratio term; say which variant was used | radon's maintainability index (Python); Visual Studio code metrics (.NET); no mature Ruby or JS equivalent | 0–100 per file or module | 3 |
 
 ## 4. Complexity & structure (supporting)
 
 | Metric | Formula | Tools | Normalization | Stage |
 |---|---|---|---|---|
-| Cyclomatic complexity | M = E − N + 2P over the control-flow graph (edges, nodes, connected components). The equivalent tool-friendly form is decision points + 1, where each `if`, `elsif`/`else if`, `case`/`when` branch, loop, `catch`/`rescue`, and each `&&` / `\|\|` / `and` / `or` counts once | RuboCop `Metrics/CyclomaticComplexity`; ESLint `complexity`; `radon cc`; lizard | per function; report the 90th percentile and the worst functions | 1 |
+| Cyclomatic complexity | M = E − N + 2P over the control-flow graph (edges, nodes, connected components). The equivalent tool-friendly form is decision points + 1, where each `if`, `elsif`/`else if`, `case`/`when` branch, loop, `catch`/`rescue`, and each `&&` / `\|\|` / `and` / `or` counts once | RuboCop `Metrics/CyclomaticComplexity`; ESLint `complexity`; radon's cyclomatic complexity report; lizard | per function; report the 90th percentile and the worst functions | 1 |
 | Cognitive complexity | +1 for each break in linear flow, plus +1 per level of nesting it sits at; a run of the same boolean operator counts once (Campbell, SonarSource, 2018) | SonarQube / SonarLint; eslint-plugin-sonarjs | per function | 1 |
 | Function and file length | source lines in the function, class, or file. State whether blanks and comments were counted; RuboCop and ESLint count them by default | RuboCop `Metrics/MethodLength`, `Metrics/ClassLength`; ESLint `max-lines`, `max-lines-per-function` | lines per function or file | 1 |
 | Nesting depth | deepest stack of nested blocks on any path through the function, counted from the function body | ESLint `max-depth`; RuboCop `Metrics/BlockNesting` | levels per function | 1 |
@@ -142,7 +142,7 @@ direction against the previous baseline, never as pass or fail.
 
 | Metric | Formula | Tools | Normalization | Stage |
 |---|---|---|---|---|
-| Line and branch coverage | executed lines ÷ executable lines × 100; executed branches ÷ total branches × 100 | SimpleCov (Ruby); Jest / Vitest `--coverage`, nyc / istanbul (JS/TS); coverage.py | % on new code | 2 — needs the coverage scope |
+| Line and branch coverage | executed lines ÷ executable lines × 100; executed branches ÷ total branches × 100 | SimpleCov (Ruby); Jest / Vitest coverage mode, nyc / istanbul (JS/TS); coverage.py | % on new code | 2 — needs the coverage scope |
 | Mutation score | killed mutants ÷ (total mutants − equivalent mutants) × 100. A mutant is killed when at least one test fails against it; equivalent mutants behave identically to the original and are excluded | mutant (Ruby); Stryker (JS/TS); mutmut (Python) | % on the agreed critical logic only. Too slow to run repo-wide on every change; where it is set up, it runs on a schedule (nightly or weekly) against that scope | 3 |
 
 ## 7. Documentation & type safety (supporting)
@@ -150,14 +150,14 @@ direction against the previous baseline, never as pass or fail.
 | Metric | Formula | Tools | Normalization | Stage |
 |---|---|---|---|---|
 | Docstring coverage | public functions and classes with a doc comment ÷ all public functions and classes × 100, using the language's own visibility rules | interrogate (Python); documentation.js (JS); a custom RDoc/YARD check (Ruby) | % of public API | 2 — needs the floor |
-| Type coverage | expressions typed more specifically than `any`/`unknown` ÷ all expressions × 100; also report its inverse as the any-usage rate | type-coverage (TS); `mypy --strict` report (Python) | % of expressions | 2 |
+| Type coverage | expressions typed more specifically than `any`/`unknown` ÷ all expressions × 100; also report its inverse as the any-usage rate | type-coverage (TS); mypy's strict-mode report (Python) | % of expressions | 2 |
 
 ## 8. Dependency health (supporting)
 
 | Metric | Formula | Tools | Normalization | Stage |
 |---|---|---|---|---|
-| Outdated dependency ratio | direct dependencies behind their latest stable release ÷ all direct dependencies × 100, optionally split into patch, minor, and major staleness | `npm outdated`; `bundle outdated`; `pip list --outdated` | % of direct dependencies | 1 |
-| License risk count | direct and transitive dependencies whose license is missing, unrecognized, or on the project's disallowed list | license-checker (npm); licensee or LicenseFinder (Ruby) | raw count | 1 — needs an allowed-license list; without one, report missing and unrecognized only |
+| Outdated dependency ratio | direct dependencies behind their latest stable release ÷ all direct dependencies × 100, optionally split into patch, minor, and major staleness | each ecosystem's outdated-dependency report (JavaScript, Ruby, Python) | % of direct dependencies | 1 |
+| License risk count | direct and transitive dependencies whose license is missing, unrecognized, or on the project's disallowed list | a license checker over the JavaScript dependency tree; licensee or LicenseFinder (Ruby) | raw count | 1 — needs an allowed-license list; without one, report missing and unrecognized only |
 
 ## Stability guardrail (outside the code)
 

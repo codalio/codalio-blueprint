@@ -80,8 +80,8 @@ files there (as a coding agent or IDE assistant does)?**
   complete checklist in your reply, with the template's headings, as normal
   formatted text rather than a code block. After it, tell the user in one or
   two plain sentences how to keep it: copy it into Google Docs, Notion or
-  Word, or save it as a `.md` file. If you can create downloadable files, also
-  offer it as a `.md` download.
+  Word, or save it as a `.md` file. If you can create files the user can
+  save, also offer it as a `.md` file.
 - **In a chat app, talk like a chat app.** Don't mention file paths, folders,
   repos or IDEs to the user.
 
