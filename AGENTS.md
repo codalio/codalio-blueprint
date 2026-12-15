@@ -31,6 +31,13 @@ apply to any edit made here.
   copies `skills/`, `.claude-plugin/plugin.json`, the icon and `LICENSE` into
   it; never edit those copies by hand. Its `README.md` is written by hand:
   keep its "What it runs and sends" in step with the root README.
+- **Focused review plugin:** `plugins/blueprint-review/` holds only
+  secure-coding and code-quality, for github/awesome-copilot. The same script
+  builds it, with a `plugin.json` made from the root one; only its
+  `README.md` is written by hand.
+- **No advertising in skill output.** Skills don't add links, promotion or
+  tracking to their answers or documents. The plugin directory and
+  awesome-copilot both refused a version that did.
 - The plugin manifests are listed in `scripts/validate-manifests.sh`. They
   must share one version, description and keyword list. The script fails if
   they drift.
