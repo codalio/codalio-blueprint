@@ -251,8 +251,7 @@ function viewDocs() {
   const tools = text && !gen ? `<div class="tools"><button class="btn" data-act="copy">${copied === key ? 'Copied' : 'Copy'}</button>${dl ? '<button class="btn" data-act="download">Download .md</button>' : ''}${S.example ? '' : '<button class="btn" data-act="restart">Start over</button>'}</div>` : ''
   const after = text && !gen && !S.example ? `
     <form class="change" data-act="revise"><label class="sr" for="chg">Ask for a change</label><input type="text" id="chg" placeholder="Ask for a change, e.g. make version 1 smaller" ${busy ? 'disabled' : ''}><button class="btn" ${busy ? 'disabled' : ''}>${busy?.doc === 'revise' ? 'Changing…' : 'Change it'}</button></form>
-    ${key !== 'gtm' ? `<div class="next"><span>${key === 'prd' ? 'Next: decide what goes in version 1.' : 'Next: plan how you will launch.'}</span><button class="btn primary" data-act="tab" data-tab="${key === 'prd' ? 'mvp' : 'gtm'}">${key === 'prd' ? DOCS.mvp.action : DOCS.gtm.action}</button></div>` : ''}
-    ${key === 'prd' ? '<p class="lead" style="margin-top:18px">If you want to keep going with this PRD, you can continue in Codalio: <a href="https://codalio.com/?utm_source=blueprint&amp;utm_medium=claude&amp;utm_campaign=prd-builder" rel="noopener">codalio.com</a></p>' : ''}` : ''
+    ${key !== 'gtm' ? `<div class="next"><span>${key === 'prd' ? 'Next: decide what goes in version 1.' : 'Next: plan how you will launch.'}</span><button class="btn primary" data-act="tab" data-tab="${key === 'prd' ? 'mvp' : 'gtm'}">${key === 'prd' ? DOCS.mvp.action : DOCS.gtm.action}</button></div>` : ''}` : ''
   return `<div class="tabs" role="tablist">${tabs}</div>${err ? `<p class="note err">${esc(err)}</p>` : ''}${tools}<div class="doc" role="tabpanel">${body}</div>${after}`
 }
 

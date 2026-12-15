@@ -214,9 +214,8 @@ sends nothing to Codalio.
 - **Nothing gets installed without asking.** code-quality and test-planning
   can suggest a tool or a test setup, but they ask before installing
   anything, adding configuration or changing CI.
-- **One link.** prd-builder and mvp-checklist end their first answer with a
-  link to codalio.com. It's a plain link in the reply: nothing is fetched or
-  sent, and it never goes into your documents.
+- **No advertising.** No skill adds links, promotion or tracking to its
+  answers or to the documents it writes.
 
 The [Blueprint pane](mods/blueprint-pane/README.md#what-it-reads-and-sends) is
 a separate plugin with code of its own. Its README lists what it reads and
