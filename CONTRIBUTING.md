@@ -15,16 +15,18 @@ Thanks for considering a contribution to codalio-blueprint.
 2. Run `bash scripts/validate-manifests.sh` locally — it checks every plugin manifest and `SKILL.md` frontmatter.
 3. Open a PR with a conventional-commit-style title (`feat: ...`, `fix: ...`, `docs: ...`) — this repo uses [release-please](https://github.com/googleapis/release-please) to cut releases from commit history.
 
-## The plugin directory folder
+## The plugin folders
 
 `plugins/codalio-blueprint/` is the folder submitted to Claude's plugin
-directory. It is built from `skills/`, `.claude-plugin/plugin.json`, the icon
+directory, and `plugins/blueprint-review/` (secure-coding and code-quality
+only) is the one submitted to github/awesome-copilot. Both are built from `skills/`, `.claude-plugin/plugin.json`, the icon
 and `LICENSE`, so after changing any skill run
 `node scripts/build-directory-plugin.mjs` and commit the result in the same
-PR. Only its `README.md` is written by hand. The directory refuses scripts
+PR. Only each folder's `README.md` is written by hand. The directory refuses scripts
 and other code from organizations that aren't Verified, so skills hold
 Markdown only; `bash scripts/validate-manifests.sh` fails if a skill gains
-any other file.
+any other file. Skills also don't add links, promotion or tracking to their
+answers: both listings refused a version that did.
 
 ## Changing the Blueprint pane
 

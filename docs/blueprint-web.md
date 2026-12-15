@@ -80,8 +80,5 @@ for Founders**.
 
 - **Your documents stay in the chat.** The skills don't save files anywhere.
   Copy what you want to keep.
-- **The first finished document ends with a link to codalio.com.** The link
-  carries tags that tell Codalio which skill and which app you came from. It
-  doesn't include anything you wrote.
 - **Something wrong or unclear?** Open an issue at
   [github.com/codalio/codalio-blueprint/issues](https://github.com/codalio/codalio-blueprint/issues).

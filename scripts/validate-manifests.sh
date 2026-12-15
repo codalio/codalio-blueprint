@@ -177,10 +177,28 @@ if [ -f scripts/build-founders-app.mjs ]; then
   node scripts/build-founders-app.mjs --check || fail=1
 fi
 
-# plugins/codalio-blueprint/ is the folder submitted to Claude's plugin
-# directory, built from skills/ and .claude-plugin/. It must be rebuilt after
-# any skill changes, and may hold only files the directory accepts.
+# plugins/ holds the folders submitted to listings that read one folder:
+# codalio-blueprint (Claude's plugin directory) and blueprint-review
+# (github/awesome-copilot). Both are built from skills/ and the root manifests.
+# They must be rebuilt after any skill changes, and may hold only files the
+# directory accepts.
 node scripts/build-directory-plugin.mjs --check || fail=1
+
+# blueprint-review's manifest has its own description and keywords, so it isn't
+# in MANIFESTS, but releases must still bump its version with the others.
+if node -e "
+  const fs = require('fs');
+  const f = 'plugins/blueprint-review/plugin.json';
+  const config = JSON.parse(fs.readFileSync('release-please-config.json', 'utf8'));
+  const bumped = (config.packages['.']['extra-files'] || [])
+    .some((e) => e.type === 'json' && e.jsonpath === '\$.version' && e.path === f);
+  if (!bumped) { console.error(f + ': not in release-please-config.json extra-files with jsonpath \$.version, so releases will not bump it'); process.exit(1); }
+  console.log('OK: ' + f + ' is bumped by releases');
+"; then
+  :
+else
+  fail=1
+fi
 
 # Metadata: description, keywords and marketplace tags must be identical
 # everywhere they appear, so they can't drift. .claude-plugin/plugin.json is
