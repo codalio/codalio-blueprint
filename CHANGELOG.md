@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/codalio/codalio-blueprint/compare/v0.7.0...v0.7.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* remove the Codalio closing link and add a focused blueprint-review plugin ([#51](https://github.com/codalio/codalio-blueprint/issues/51)) ([2d7e6a5](https://github.com/codalio/codalio-blueprint/commit/2d7e6a529a1a8b97a96e26185f1a8bab4e0884f0))
+
 ## [0.7.0](https://github.com/codalio/codalio-blueprint/compare/v0.6.0...v0.7.0) (2026-12-14)
 
 
