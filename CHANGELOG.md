@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.2](https://github.com/codalio/codalio-blueprint/compare/v0.7.1...v0.7.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* describe tools in words so Claude's plugin directory accepts the skills ([#53](https://github.com/codalio/codalio-blueprint/issues/53)) ([b7780e9](https://github.com/codalio/codalio-blueprint/commit/b7780e9c974c78ce953efee6436f83f5d6a400cc))
+
 ## [0.7.1](https://github.com/codalio/codalio-blueprint/compare/v0.7.0...v0.7.1) (2026-12-15)
 
 
