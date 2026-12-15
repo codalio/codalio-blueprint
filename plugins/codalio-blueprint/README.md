@@ -6,13 +6,7 @@ prompt, then review and measure what came back.
 This folder is the Claude Code plugin as listed in Claude's plugin directory.
 The skills come from the
 [codalio-blueprint repository](https://github.com/codalio/codalio-blueprint),
-which also installs them in Codex, Cursor, Antigravity and Gemini CLI.
-
-## Install
-
-```
-/plugin install codalio-blueprint --marketplace codalio/codalio-blueprint
-```
+which also has versions for Codex, Cursor, Antigravity and Gemini CLI.
 
 ## Skills
 
@@ -68,9 +62,9 @@ nothing to Codalio.
   read-only `git` commands and, if the GitHub CLI is signed in, read your pull
   requests, reviews and releases through your own login. The data goes
   nowhere but the report.
-- **Nothing gets installed without asking.** code-quality and test-planning
-  can suggest a tool or a test setup, but they ask before installing
-  anything, adding configuration or changing CI.
+- **Nothing is added without asking.** code-quality and test-planning can
+  suggest a tool or a test setup, but they ask before adding any tool or
+  dependency, adding configuration or changing CI.
 - **No advertising.** No skill adds links, promotion or tracking to its
   answers or to the documents it writes.
 

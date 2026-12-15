@@ -79,8 +79,8 @@ unscaled index. Never grade a 0–100 score against them.
 
 - **SonarSource "Sonar way" default quality gate.** Vendor defaults (new-code
   coverage at least 80%, duplicated lines on new code at most 3%, no new
-  bugs or vulnerabilities, A ratings on new code) that most installations
-  run unchanged. Using them means a team already running SonarQube reads the
+  bugs or vulnerabilities, A ratings on new code) that most teams run
+  unchanged. Using them means a team already running SonarQube reads the
   result without translation.
 - **McCabe (1976) and the SEI risk bands.** The original complexity metric
   and the widely reused risk categorization built on it. McCabe's own
