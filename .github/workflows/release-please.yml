@@ -30,8 +30,9 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
-  # docs/blueprint-web.md links to releases/latest/download/<skill>-claude.zip
-  # and <skill>-gemini.zip, so every release needs these files attached.
+  # docs/blueprint-web.md links to releases/latest/download/<skill>-claude.zip,
+  # <skill>-gemini.zip and codalio-blueprint-founders.zip, so every release
+  # needs these files attached.
   # release-please creates the release as a draft (release-please-config.json:
   # "draft", with "force-tag-creation" so the tag exists at once). This job
   # attaches the ZIPs and only then publishes it, so the "latest" links never
@@ -63,14 +64,12 @@ jobs:
       - name: Build the ZIPs
         run: bash scripts/package-web.sh
 
-      # The ChatGPT package is built but not attached: Blueprint isn't listed
-      # in ChatGPT yet (see docs/blueprint-web.md).
       - name: Attach them and publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           is_draft=$(gh release view "$TAG" --json isDraft --jq .isDraft)
-          gh release upload "$TAG" dist/claude/*.zip dist/gemini/*.zip --clobber
+          gh release upload "$TAG" dist/claude/*.zip dist/gemini/*.zip dist/chatgpt/*.zip --clobber
           if [ "$is_draft" = "true" ]; then
             gh release edit "$TAG" --draft=false --latest
           fi
