@@ -1,6 +1,6 @@
 {
   "name": "blueprint-pane",
-  "version": "0.7.2",
+  "version": "0.8.0",
   "description": "A Blueprint pane in Claude Code: plan an idea, run a security audit, check code quality and read your documents with buttons instead of prompts. Uses the codalio-blueprint skills.",
   "author": {
     "name": "Codalio",
