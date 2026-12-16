@@ -4,10 +4,11 @@
 #   dist/claude/<skill>-claude.zip   Claude.ai: Customize > Skills > Upload a skill.
 #                                    The skill folder is the ZIP root.
 #   dist/gemini/<skill>-gemini.zip   Gemini app: Customize > Skills > Create > Upload.
-#                                    SKILL.md sits at the ZIP root.
+#                                    SKILL.md sits at the ZIP root. Gemini doesn't
+#                                    take ZIPs: users unzip and upload the folder.
 #   dist/chatgpt/codalio-blueprint-founders.zip
 #                             OpenAI plugin: plugin.json, skills/ and assets/
-#                             at the ZIP root.
+#                             at the ZIP root. ChatGPT: Plugins > Add > upload.
 #
 # The version comes from the root plugin.json.
 # Run from anywhere: bash scripts/package-web.sh
