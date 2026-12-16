@@ -1,4 +1,4 @@
-# Use Blueprint in Claude or Gemini
+# Use Blueprint in Claude, Gemini or ChatGPT
 
 You don't need a terminal or a code editor. Three Blueprint skills work in the
 chat apps you already use:
@@ -48,33 +48,66 @@ Enterprise plans, skills can be shared inside your organization.
 
 ## Gemini
 
-You need to be 18 or over and signed in. Skills work in the Gemini web app at
-gemini.google.com, the Gemini app on Mac and the Gemini mobile app.
+You need to be 18 or over and signed in. Install the skills on a computer, at
+gemini.google.com. Once installed, they also work in the Gemini app on Mac and
+the Gemini mobile app.
+
+Gemini doesn't take ZIP files. It takes the skill's folder, or its files one
+by one, so you unzip first.
 
 1. Download the skills you want:
    [prd-builder](https://github.com/codalio/codalio-blueprint/releases/latest/download/prd-builder-gemini.zip),
    [mvp-checklist](https://github.com/codalio/codalio-blueprint/releases/latest/download/mvp-checklist-gemini.zip),
    [gtm-plan](https://github.com/codalio/codalio-blueprint/releases/latest/download/gtm-plan-gemini.zip).
-   Don't unzip them.
-2. Go to [gemini.google.com](https://gemini.google.com) and click
+2. Unzip each one. On Windows, right-click the file and choose **Extract
+   All**. On a Mac, double-click it. You get a folder, such as
+   `prd-builder-gemini`, with `SKILL.md` inside.
+3. Go to [gemini.google.com](https://gemini.google.com) and click
    **Customize** in the sidebar. If you don't see it, click **More** first.
-3. At the top, click **Skills**.
-4. Click **Create**, then **Upload**.
-5. Pick one ZIP file and click **Open**, then **Upload**.
-6. Check the details and click **Create**. Upload each skill separately.
+4. At the top, click **Skills**.
+5. Click **Create**, then **Upload**.
+6. In **Upload skill**, click **folder** and pick the unzipped folder. If your
+   browser won't let you pick a folder, click **files** and pick `SKILL.md`,
+   then add the files from its `references` folder, if it has one, in the next
+   step.
+7. Click **Continue**, check the details and click **Create**. Upload each
+   skill separately.
 
 The Claude and Gemini files are packed differently, so use the Gemini links
 here.
 
 ## ChatGPT
 
-**Not available yet.** Blueprint for ChatGPT will be listed as **Codalio
-Blueprint for Founders** once OpenAI has reviewed it. This section will have
-the install steps then.
+You can upload Blueprint to ChatGPT yourself. One file holds all three skills.
 
-To use it after you install it: on the ChatGPT home page, switch the tab from
-**Chat** to **Work**. Start a new chat, type **@** and pick **Codalio Blueprint
-for Founders**.
+1. Download
+   [codalio-blueprint-founders.zip](https://github.com/codalio/codalio-blueprint/releases/latest/download/codalio-blueprint-founders.zip).
+   Don't unzip it.
+2. In ChatGPT, click **Plugins** in the left sidebar.
+3. Click **Add**, then choose to upload a plugin.
+4. Drag the ZIP file into the **New Plugin** box, or click **click to
+   upload** and pick it.
+5. Click **Add plugin**.
+
+To use it: start a new chat, type **@** and pick **Codalio Blueprint for
+Founders**. If ChatGPT shows **Chat** and **Work** tabs on the home page,
+switch to **Work** first.
+
+Blueprint will also be listed in ChatGPT's plugin directory once OpenAI has
+reviewed it. Then you can add it from there without downloading anything.
+
+## Or let your AI set it up
+
+In any of these apps, or in a coding agent such as Claude Code, Codex or
+Cursor, you can paste the link to this repo and ask the AI to set Blueprint up
+for you:
+
+> Set up the skills and plugins from https://github.com/codalio/codalio-blueprint
+> for my project.
+
+A coding agent can install them for your project. A chat app reads the repo
+and walks you through the steps for that app, or uses the skill text in the
+chat itself.
 
 ## Good to know
 

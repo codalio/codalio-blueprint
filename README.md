@@ -21,10 +21,10 @@ gemini extensions install https://github.com/codalio/codalio-blueprint
 npx skills add codalio/codalio-blueprint
 ```
 
-## No terminal? Use it in Claude or Gemini
+## No terminal? Use it in Claude, Gemini or ChatGPT
 
 The three planning skills (prd-builder, mvp-checklist and gtm-plan) also work
-in chat apps. Upload them to Claude or Gemini and get your PRD, MVP checklist
+in chat apps. Upload them to Claude, Gemini or ChatGPT and get your PRD, MVP checklist
 and launch plan right in the chat. See the
 [install guide](docs/blueprint-web.md).
 
