@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/codalio/codalio-blueprint/compare/v0.7.2...v0.8.0) (2026-12-16)
+
+
+### Features
+
+* add ChatGPT upload and fix Gemini install steps ([#56](https://github.com/codalio/codalio-blueprint/issues/56)) ([f0d6a7b](https://github.com/codalio/codalio-blueprint/commit/f0d6a7b0d991d02912d381847ef8e2e98aae6ac7))
+
 ## [0.7.2](https://github.com/codalio/codalio-blueprint/compare/v0.7.1...v0.7.2) (2026-12-15)
 
 
