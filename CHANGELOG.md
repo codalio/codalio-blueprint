@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.9.0](https://github.com/codalio/codalio-blueprint/compare/v0.8.0...v0.9.0) (2026-12-23)
+
+
+### Features
+
+* add bug-ticket skill ([#60](https://github.com/codalio/codalio-blueprint/issues/60)) ([2bcf37b](https://github.com/codalio/codalio-blueprint/commit/2bcf37b24642e965e6b3737348f40c166460289c))
+* add ticket-plan skill ([#59](https://github.com/codalio/codalio-blueprint/issues/59)) ([7747722](https://github.com/codalio/codalio-blueprint/commit/774772250f1b539215fef0502039f86cf28a692b))
+* **code-to-prd:** send the reconstructed PRD to Codalio when asked ([#46](https://github.com/codalio/codalio-blueprint/issues/46)) ([f25c94e](https://github.com/codalio/codalio-blueprint/commit/f25c94ed863f806a7b071f1b4f63892f19bf4791))
+
+
+### Bug Fixes
+
+* **bug-ticket:** don't write a second ticket for a bug already being fixed ([#64](https://github.com/codalio/codalio-blueprint/issues/64)) ([fbeda84](https://github.com/codalio/codalio-blueprint/commit/fbeda847c8a4e17f5ee7b886cc0be4e3a7593fc7))
+* **ticket-plan:** keep started and finished tickets unchanged ([#63](https://github.com/codalio/codalio-blueprint/issues/63)) ([75af556](https://github.com/codalio/codalio-blueprint/commit/75af556f8624cff8b703944c9adb17ee38876310))
+
 ## [0.8.0](https://github.com/codalio/codalio-blueprint/compare/v0.7.2...v0.8.0) (2026-12-16)
 
 
