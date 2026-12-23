@@ -43,7 +43,7 @@ one line saying why.
 ### T-001: <title, starting with a verb>
 
 - **Type:** Feature | Bug | Chore
-- **Status:** To do | In progress | In review | Done | Dropped
+- **Status:** To do | Blocked | In progress | In review | Done | Dropped
 - **PRD:** <the PRD's own ID or section, e.g. "US-03" or "MVP scope (Now), story 3">, or none
 - **Depends on:** <ticket IDs>, or none
 - **Tracker:** <link, if the ticket was copied to an issue tracker>, or none
@@ -88,6 +88,9 @@ one line saying why.
 - <what still needs a decision, who makes it, and your recommendation>
 ```
 
+`Blocked` means a decision or a PRD change is waiting; the ticket's Open
+questions say which. Don't build a `Blocked` ticket.
+
 Types: **Feature** for anything users see or use, including a wording
 change; **Bug** for behaviour that differs from what the PRD or the user
 expects; **Chore** for work with no visible change (storage, tests,
@@ -124,5 +127,5 @@ if anything, to do for them.
 ## Updating a ticket
 
 When a ticket changes, edit it in place. Don't add a second copy. Keep the
-index table in step with each ticket's title, type, status and
-dependencies.
+index table in step with each ticket's title, type, status, dependencies
+and PRD section.

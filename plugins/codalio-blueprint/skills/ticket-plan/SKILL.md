@@ -43,14 +43,19 @@ those added tickets in the summary at the end, so the user can drop them.
 ## Questions
 
 Ask before guessing, but ask once. Collect questions as you work through
-steps 1 to 8, then ask them all in one round before writing the plan file
-(step 9). Give 2 to 4 options for each, with your recommendation first, and
+steps 1 to 6, then ask them all in one round (step 7), before planning or
+drawing anything that depends on the answers. Give 2 to 4 options for each, with your recommendation first, and
 use the host's question prompt if it has one. Typical reasons to ask: which
 part of the PRD to plan, a vague goal, two readings that lead to different
 plans, a conflict between the PRD and the request, a decision that belongs
 to the product owner (scope, wording, who it is for), and the mock-up
 audience question in `references/ui-mockups.md`. Don't ask what the PRD,
 the plan file or the code already answers.
+
+A question that only comes up later goes under the ticket's Open questions
+with your recommendation. If no one can answer (an unattended run), don't
+wait: go on with your recommended option, and record each choice under Open
+questions as `Assumed: ...`.
 
 ## Process Flow
 
@@ -83,50 +88,56 @@ the plan file or the code already answers.
    the real code, edge cases, permissions, data migration and rollback,
    missing tests, costs and limits, and the patterns the code already uses.
    Rank each finding Blocker, Major or Minor. Say briefly what is solid too,
-   so the owner knows what to keep. A finding that spans tickets goes on
-   the first of them, and the others point to it. No draft: leave the
-   section out.
-6. **Plan.** Ordered steps, the files each step changes, the tests that
+   so the owner knows what to keep. A finding goes on the ticket whose work
+   it affects; one about the draft as a whole goes on the ticket that builds
+   the drafted feature, and the others point to it. A defect you find in
+   existing code that the work touches goes in this section too. No draft
+   and no defect: leave the section out.
+6. **Check against the PRD.** If the work contradicts the PRD, or needs it
+   to say something new (including wording the user asks to change), don't
+   edit the PRD. Note the PRD section, the wording you suggest and which way
+   you recommend, ask about it in step 7, and put it under the ticket's Open
+   questions.
+7. **Ask your questions** (see Questions).
+8. **Plan.** Ordered steps, the files each step changes, the tests that
    prove it works, and how to roll it out and back, including any setting
    it needs. Say what you kept, changed or dropped from the draft, and why.
    Keep each ticket small enough for an agent to build and a person to
-   review in one sitting; split it if not.
-7. **Before and after diagrams**, when a user flow or a data flow changes.
+   review in one sitting; split it if not. If one ticket must not ship
+   without another, say so in both rollouts.
+9. **Before and after diagrams**, when a user flow or a data flow changes.
    Mermaid, one before and one after, each under about 12 nodes.
-8. **Mock-ups**, only when what people see or read changes: screens, and
-   also emails and other messages. Read `references/ui-mockups.md` first
-   and follow it.
-9. **Ask your questions** (see Questions), then **write the plan file.** Add
-   or update each ticket with the template in `references/plan-file.md`,
-   and keep the index at the top in step with the tickets. New tickets
-   start as `To do`. Write each ticket as long as its risk needs: a small,
-   clear change needs little more than Why, Done when, Plan and Tests.
-10. **When the PRD has to change.** If the plan contradicts the PRD, or
-    needs it to say something new, don't edit the PRD. Put the proposed
-    change under the ticket's Open questions, with the PRD section and the
-    wording you suggest, and recommend which way to go. The PRD's wording
-    wins over the copy rules in `references/ui-mockups.md` until someone
-    changes the PRD.
-11. **Copy to a tracker, only if asked.** If the user wants the tickets in
+10. **Mock-ups**, only when what people see or read changes: screens, and
+    also emails and other messages. Read `references/ui-mockups.md` first
+    (before step 7, for its audience question) and follow it.
+11. **Write the plan file.** Add or update each ticket with the template in
+    `references/plan-file.md`, and keep the index at the top in step with
+    the tickets. New tickets start as `To do`, or `Blocked` when they can't
+    be built until someone decides something or approves a PRD change. Write
+    each ticket as long as its risk needs: a small, clear change needs
+    little more than Why, Done when, Plan and Tests, and its mock-up only
+    the frames and checks that change.
+12. **Copy to a tracker, only if asked.** If the user wants the tickets in
     Jira, GitHub Issues, Linear or similar, and the agent has access, create
     them there with the same text and put each link in the ticket's
     `Tracker` field. The plan file stays the source of truth. Never copy
     tickets anywhere without being asked.
-12. **Self-review.** Every ticket names the PRD section it builds, or says
+13. **Self-review.** Every ticket names the PRD section it builds, or says
     `PRD: none`. Every "Done when" line is something a test or a person can
     check. Every claim about the code cites a file path. Anything you could
-    not confirm sits under Open questions, not in the plan as fact.
-13. **User review gate.** Point the user to the plan file and any mock-ups,
+    not confirm sits under Open questions, not in the plan as fact. Fix what fails in the plan file.
+14. **User review gate.** Point the user to the plan file and any mock-ups,
     with a short summary: the tickets, any you added, and the decisions
     waiting on them. Ask them to review before anyone builds from it, and
-    apply what they change. If no one can answer (an unattended run), stop
-    here and say the plan is waiting for review.
+    apply what they change. In an unattended run, stop here and say the plan
+    is waiting for review.
 
 ## After the plan
 
 Building is the job of the user's development workflow: the one their coding
 agent ships with, or one they already trust. A typical next prompt is
-"Build T-003 from `docs/plan/<project>-plan.md`". Whoever builds a ticket
+"Build T-003 from `docs/plan/<project>-plan.md`". A `Blocked` ticket isn't
+built until the decision is made and it is set to `To do`. Whoever builds a ticket
 moves its status to `In progress` and then `In review`. A person moves it to
 `Done` after reviewing the result.
 
