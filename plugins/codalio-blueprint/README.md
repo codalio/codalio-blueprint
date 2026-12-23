@@ -28,6 +28,8 @@ report to your project's `docs/` folder.
 - **doc-generation**: turn an approved PRD into a backlog, an API contract
   sketch or an onboarding doc.
 - **code-to-prd**: reconstruct a PRD from an existing codebase.
+- **ticket-plan**: turn a PRD or one request into reviewed tickets in a
+  markdown plan file that a coding agent builds from.
 
 ### Review
 
