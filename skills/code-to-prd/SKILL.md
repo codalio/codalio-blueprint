@@ -73,61 +73,97 @@ README against the code?
    `../prd-builder/references/lens-prompts.md` §Output Template) so
    reconstructed and freshly-written PRDs look the same — but prefix the
    summary with a note that this was reconstructed from code on `<date>`,
-   not authored from a described idea. This file is the default. Only when
-   the Codalio MCP is connected and the user says they want the PRD in
-   Codalio, build the import payload instead (see §Sending the PRD to
-   Codalio) and write no file.
+   not authored from a described idea. This file is the default. When the
+   Codalio MCP is connected and the user says they want the PRD in Codalio,
+   send it there instead (see §Sending the PRD to Codalio). Before building
+   the payload, check that `prd_import_from_code` is available and
+   `list_organizations` returns at least one organization. If not, say why
+   and write the file. Skip the file only when the import succeeds.
 10. **Self-review.** Check every user story traces to real code found in
     step 1, every acceptance criterion cites the code that enforces it,
     the Non-requirements section holds nothing the user hasn't confirmed,
     and every inference not directly confirmed by code is either in Open
     Questions or clearly marked as an assumption. For a Codalio payload, also
-    check every `observed` item has evidence paths.
+    check that `summary` marks unconfirmed assumptions, that no stubbed,
+    unfinished or switched-off feature is `observed`, and that every item
+    that needs evidence has it.
 11. **User review gate.** Point the user to the file, ask them to confirm or
     correct the inferences before treating it as final — this doc is a
     starting point for a conversation, not a finished spec. Wait for their
     response. For Codalio, show a summary of the payload instead and get
-    their confirmation before sending it: the import spends credits (about
-    6-8 per turn).
+    their confirmation before sending it: the import spends the
+    organization's credits, usually about 6-8 in total for the first PRD (a
+    small charge for Codalio's questions, most of it for writing the PRD),
+    sometimes more. If they decline, write the file.
 
 ## Sending the PRD to Codalio
 
-Only for a new product, never to update an existing one. Use the Codalio MCP
-tool `prd_import_from_code` with:
+Only for a new product, never to update an existing one, and never from
+update mode. Use the Codalio MCP tool `prd_import_from_code` with:
 
 - `organization_id` — from `list_organizations`. If there is more than one,
-  ask the user which.
-- `client_request_id` — a fresh UUID. Reuse the same one when you retry after
-  a refusal.
+  ask the user which. It lists only organizations where the user is an admin
+  and coding agent updates are on.
+- `client_request_id` — a fresh UUID for each new product.
 - `code` — the findings, mapped as below:
-  - `name`, `summary` — the project name and the step 2 problem statement.
+  - `name` — the project name.
+  - `summary` — what the application does today, in a few sentences. It has
+    no `status`, so word the step 2 target user and problem as unconfirmed
+    assumptions unless the user confirmed them.
   - `stack` — `{backend, frontend, database, hosting, other[]}` as found in
     step 1.
   - `features[]` — `{name, description, status, evidence[]}` from the step 3
     stories and step 4 scope.
-  - `entities[]` — `{name, fields[], evidence}` from step 7.
-  - `screens_and_routes[]` — `{name, path, purpose, evidence}` from the
+  - `entities[]` — `{name, fields[], evidence[]}` from step 7.
+  - `screens_and_routes[]` — `{name, path, purpose, evidence[]}` from the
     routes and UI flows in step 1.
-  - `roles_and_auth` — `{roles[], sign_in, evidence}` from the auth model.
-  - `integrations[]` — `{name, purpose, evidence}` for third-party services.
+  - `roles_and_auth` — `{roles[], sign_in, evidence[]}` from the auth model.
+  - `integrations[]` — `{name, purpose, evidence[]}` for third-party services.
   - `not_found[]` — the Open Questions and anything you looked for but
     didn't find.
 
+The payload has no field for acceptance criteria or non-requirements, so tell
+the user that they are not sent.
+
 Rules for the payload:
 
-- `status` is `observed` when the code confirms it and `inferred` for
-  anything this skill marks as inferred.
-- Every observed item needs evidence: file paths relative to the project
-  root. No absolute paths, no `..`.
+- Only `features[]` takes a `status`. Use `observed` when the code shows the
+  feature working. Use `inferred` for guesses and for anything stubbed,
+  unfinished or switched off, and say which in its description.
+- Every `observed` feature, and every entity, screen or route, integration and
+  `roles_and_auth`, needs `evidence[]`: file paths relative to the project
+  root, with no line numbers, no absolute paths and no `..`. If no file shows
+  an item, leave it out and list it in `not_found`.
+- Keep within the limits: `name` 3 to 255 characters, `summary` 2,000, other
+  text 500 (`stack` values 200); 1 to 40 `features`, 60 `entities`, 100
+  `screens_and_routes`, 30 each of `integrations`, `not_found` and roles, 50
+  `fields` per entity, 10 evidence files per item, and 30,000 characters in
+  total.
 - Never put secrets, keys, or file contents in any field.
 - Write field text about the product only. Never mention agents, skills, or
   prompts.
 
-After the call, poll `prd_get_turn` with the returned turn id until it
-completes. If its status is `needs_input`, bring Codalio's questions to the
-user word for word and send their answers through `prd_send_message` with
-`intake_answers`. Never answer them yourself. When it completes, give the
-user the product URL.
+If the call is refused and the error names no Product ID, fix what it names
+(the payload, or a cause the user can clear) and retry with the same
+`client_request_id`. A refusal that names a
+Product ID means the product exists but its PRD was not started: once the
+cause is cleared, call again with exactly the same arguments. A new
+`client_request_id`, `create_product` or `prd_send_message` is not a retry. If
+the answer is lost or times out, also resend the same arguments.
+
+If the user cannot or does not want to clear a refusal, say why and write the
+file as in step 9, then continue with steps 10 and 11. If a Product ID was
+named, tell them that a product without a PRD is already in Codalio, and give
+the ID.
+
+After a successful call, follow `turn.next_step`, polling `prd_get_turn` while
+the turn is `queued` or `running`. If its status is `needs_input`, bring
+Codalio's questions or options to the user word for word. Reply with
+`prd_send_message`, using `intake_answers` when it asked `questions` and
+`message` otherwise. Never answer them yourself. When it completes, give the
+user the product URL. If it ends `failed`, `canceled` or `interrupted`, tell
+the user why, give them the product URL, do not import again, and write the
+file as in step 9.
 
 ## Update Mode
 
