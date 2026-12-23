@@ -16,10 +16,10 @@ apply to any edit made here.
   `test-planning`
 - **Measure:** `code-quality`, `productivity-metrics`
 - Each skill lives in `skills/<name>/SKILL.md`, with optional `references/`.
+  Skills hold Markdown only: no scripts (see the directory folder below).
 - `ticket-plan` and `bug-ticket` write the same plan file, so their
   `references/plan-file.md` and `references/ui-mockups.md` are identical
-  copies. Change both; the validator fails if they differ.
-  Skills hold Markdown only: no scripts (see the directory folder below).
+  copies. Change both; the validator fails if they differ or one is missing.
 - **Mods:** `mods/blueprint-pane/` is a Claude Code mod (a plugin that adds a
   pane to Claude Code's interface) listed as a second plugin in
   `.claude-plugin/marketplace.json`. It runs the skills; it holds no skill
