@@ -1,6 +1,8 @@
 # codalio-blueprint
 
-Plan-then-review skills for coding agents. Plan what to build before you prompt, then review and measure what came back.
+Plan-then-review skills for coding agents. Plan what to build before you prompt, then check what came back for security holes, regressions and drift from what you asked for, including in apps you vibe-coded.
+
+Built by [Codalio](https://codalio.com). Codalio is the spec-first AI software factory: it turns an idea into a PRD, technical spec and production-grade code you own.
 
 ![codalio-blueprint demo](assets/demo.gif)
 
@@ -56,9 +58,18 @@ desktop app steps and fixes for common problems.
 
 See the [full list of skills](#skills).
 
+## Questions it answers
+
+- **How do I write a PRD with AI before I start coding?** [prd-builder](skills/prd-builder/SKILL.md)
+- **Is my vibe-coded app secure?** [secure-coding](skills/secure-coding/SKILL.md)
+- **How do I fix an AI-built app I can't trust?** [code-to-prd](skills/code-to-prd/SKILL.md), then [arch-evaluation](skills/arch-evaluation/SKILL.md)
+- **How do I keep AI-written code aligned with my requirements?** [code-to-prd](skills/code-to-prd/SKILL.md) checks an existing PRD against the code and marks each difference as an improvement, drift or conflict
+- **What should I cut from my MVP?** [mvp-checklist](skills/mvp-checklist/SKILL.md)
+
 ## Who it's for
 
 - **Founders building from zero.** Go from an idea to a PRD, an MVP scope and a go-to-market plan before you write code.
+- **Founders with a vibe-coded app they can't trust.** Rebuild the missing spec from the code with code-to-prd, check the app against it with arch-evaluation, and find who can see whose data with secure-coding.
 - **Engineering leaders checking AI-written code.** Review it for security, regressions and test gaps, and measure its quality and your delivery.
 
 If these skills help you, please star the repo so other people can find it.
