@@ -1,6 +1,6 @@
 # codalio-blueprint
 
-This extension adds 13 skills built around a plan-then-review loop. Plan what
+This extension adds 14 skills built around a plan-then-review loop. Plan what
 to build before you prompt, then review and measure what the agent produced.
 
 Each skill lives in `skills/<name>/SKILL.md`. When a request matches one of
@@ -22,6 +22,8 @@ the skills below, read that file and follow its process.
 - **code-to-prd**: reconstruct a PRD from an existing codebase.
 - **ticket-plan**: turn a PRD or one request into reviewed tickets in a
   markdown plan file that a coding agent builds from.
+- **bug-ticket**: find a bug's cause and write it into the plan file as a
+  ticket with a reviewed fix plan.
 
 ## Review
 

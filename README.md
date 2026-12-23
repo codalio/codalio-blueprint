@@ -50,7 +50,7 @@ desktop app steps and fixes for common problems.
 
 ## What's inside
 
-- **Plan (7):** write a PRD, scope an MVP, plan go-to-market, check an existing architecture against requirements, turn a PRD into a backlog and other docs, plan tickets an agent can build from, or rebuild a PRD from existing code.
+- **Plan (8):** write a PRD, scope an MVP, plan go-to-market, check an existing architecture against requirements, turn a PRD into a backlog and other docs, plan tickets an agent can build from, turn a bug report into a fix ticket, or rebuild a PRD from existing code.
 - **Review (4):** check a change for security, performance, regression risk and missing tests before it ships.
 - **Measure (2):** score code quality against public benchmarks, and measure delivery from your git and GitHub history.
 
@@ -120,6 +120,7 @@ The **prd-builder** skill gathers your idea, asks a few clarifying questions, th
 - **[doc-generation](skills/doc-generation/SKILL.md)** — turn an approved PRD into supporting docs (backlog, API contract sketch, onboarding doc)
 - **[code-to-prd](skills/code-to-prd/SKILL.md)** — reverse direction: reconstruct a PRD-style doc from an existing codebase
 - **[ticket-plan](skills/ticket-plan/SKILL.md)** — turn a PRD or one request into reviewed tickets (acceptance criteria, plan, before/after diagrams, mock-ups) in one markdown plan file a coding agent builds from
+- **[bug-ticket](skills/bug-ticket/SKILL.md)** — find a bug's cause and write a fix ticket (steps, cause with file and line, reviewed fix plan, regression test) into the same plan file
 - **[secure-coding](skills/secure-coding/SKILL.md)** — review a change or data-access layer for authorization and data-exposure defects before it ships (see above)
 - **[efficient-coding](skills/efficient-coding/SKILL.md)** — review a change for performance cost, worked in order of impact from data access down to code volume
 - **[regression-analysis](skills/regression-analysis/SKILL.md)** — trace what a change could break through its consumers, ranked by how silently each failure would happen
