@@ -71,6 +71,10 @@ mark each of them.
      `references/plan-file.md`). Otherwise say which ticket has it, and stop.
    - `Dropped`: leave it as it is, and tell the user why it was dropped.
      Write a new ticket only if they want the bug fixed after all.
+
+   When you write no ticket but the user gave a draft fix or asked a
+   question, answer that in the reply before you stop (steps 2 to 5 for a
+   draft).
 2. **Expected behaviour.** Find the PRD in `docs/prd/`, or in the tool or
    server the user keeps it in, reading only the sections you need. Note
    what should happen and the section that says so. If the PRD says
