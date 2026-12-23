@@ -1,6 +1,6 @@
 # codalio-blueprint — contributor guide
 
-This repo ships 13 skills for coding agents as one plugin, built around a
+This repo ships 14 skills for coding agents as one plugin, built around a
 plan-then-review loop. Planning skills decide what to build. Review skills
 check what the agent produced. Measurement skills track code quality and
 delivery. It installs in Claude Code, Codex, Cursor, Antigravity and Gemini
@@ -10,11 +10,15 @@ apply to any edit made here.
 ## Layout
 
 - **Plan:** `prd-builder`, `mvp-checklist`, `gtm-plan`, `arch-evaluation`,
-  `doc-generation`, `code-to-prd`, `ticket-plan`
+  `doc-generation`, `code-to-prd`, `ticket-plan`,
+  `bug-ticket`
 - **Review:** `secure-coding`, `efficient-coding`, `regression-analysis`,
   `test-planning`
 - **Measure:** `code-quality`, `productivity-metrics`
 - Each skill lives in `skills/<name>/SKILL.md`, with optional `references/`.
+- `ticket-plan` and `bug-ticket` write the same plan file, so their
+  `references/plan-file.md` and `references/ui-mockups.md` are identical
+  copies. Change both; the validator fails if they differ.
   Skills hold Markdown only: no scripts (see the directory folder below).
 - **Mods:** `mods/blueprint-pane/` is a Claude Code mod (a plugin that adds a
   pane to Claude Code's interface) listed as a second plugin in

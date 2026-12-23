@@ -44,6 +44,17 @@ for f in "${MANIFESTS[@]}"; do
   fi
 done
 
+# ticket-plan and bug-ticket write the same plan file, so their shared
+# references must stay identical.
+for ref in plan-file.md ui-mockups.md; do
+  a="skills/ticket-plan/references/$ref"
+  b="skills/bug-ticket/references/$ref"
+  if [ -f "$a" ] && [ -f "$b" ] && ! cmp -s "$a" "$b"; then
+    echo "DRIFT: $a and $b differ; keep the two copies the same"
+    fail=1
+  fi
+done
+
 for skill in skills/*/SKILL.md; do
   [ -f "$skill" ] || continue
   if node -e "

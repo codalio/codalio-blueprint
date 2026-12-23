@@ -30,6 +30,8 @@ report to your project's `docs/` folder.
 - **code-to-prd**: reconstruct a PRD from an existing codebase.
 - **ticket-plan**: turn a PRD or one request into reviewed tickets in a
   markdown plan file that a coding agent builds from.
+- **bug-ticket**: find a bug's cause and write it into the plan file as a
+  ticket with a reviewed fix plan.
 
 ### Review
 
