@@ -65,9 +65,16 @@ mark each of them.
    a new ticket in step 9. For one close match, or a ticket the user named,
    say which it is, and look at its status:
    - `To do` or `Blocked`: use that ticket.
-   - `In progress`, `In review`, `Done` or `Dropped`: leave it as it is, and
-     write a new ticket if the bug still needs work (see "Updating a ticket"
-     in `references/plan-file.md`).
+   - `In progress`, `In review` or `Done`: leave it as it is. Write a new
+     ticket only if the report shows something that ticket doesn't cover, or
+     the bug is back after the ticket was `Done` (see "Updating a ticket" in
+     `references/plan-file.md`). Otherwise say which ticket has it, and stop.
+   - `Dropped`: leave it as it is, and tell the user why it was dropped.
+     Write a new ticket only if they want the bug fixed after all.
+
+   When you write no ticket but the user gave a draft fix or asked a
+   question, answer that in the reply before you stop (steps 2 to 5 for a
+   draft).
 2. **Expected behaviour.** Find the PRD in `docs/prd/`, or in the tool or
    server the user keeps it in, reading only the sections you need. Note
    what should happen and the section that says so. If the PRD says
