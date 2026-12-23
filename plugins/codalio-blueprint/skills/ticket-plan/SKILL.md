@@ -56,10 +56,10 @@ A question that only comes up later goes under the ticket's Open questions
 with your recommendation. If no one can answer (an unattended run), don't
 wait: go on with your recommended option, and record each choice under Open
 questions as `Assumed: ...`.
-A ticket built on an assumed product owner's decision (scope, wording, cost,
-a PRD change or a paid service) is `Blocked`. One built on any other
-assumption stays `To do`. One decision can block several tickets; mark each
-of them.
+A ticket built on an assumed product owner's decision (scope, wording, who
+it is for, cost, a PRD change or a paid service) is `Blocked`. One built on
+any other assumption stays `To do`. One decision can block several tickets;
+mark each of them.
 
 ## Process Flow
 
@@ -74,8 +74,13 @@ of them.
 2. **Find the plan file and any existing ticket.** Look for
    `docs/plan/*-plan.md`, and in the user's issue tracker if they keep one
    and the agent can read it (no tracker: skip it). Search by title and key
-   words for a ticket that already covers this work. One close match:
-   update that ticket and say which. Several: ask.
+   words for a ticket that already covers this work. Several close matches:
+   ask which. For one close match, say which it is, and look at its status:
+   - `To do` or `Blocked`: update that ticket.
+   - `In progress`, `In review`, `Done` or `Dropped`: leave it as it is. If
+     the request changes or adds to what it covers, write a new ticket (see
+     "Updating a ticket" in `references/plan-file.md`). If nothing changes,
+     don't write a second one.
 3. **Read the code**, when the project has code. Find the files, routes and
    components the work touches. Follow the project's own instructions for
    agents (`AGENTS.md`, `CLAUDE.md` or similar) and the patterns the code
@@ -141,9 +146,10 @@ of them.
 Building is the job of the user's development workflow: the one their coding
 agent ships with, or one they already trust. A typical next prompt is
 "Build T-003 from `docs/plan/<project>-plan.md`". A `Blocked` ticket isn't
-built until the decision is made and it is set to `To do`. Whoever builds a ticket
-moves its status to `In progress` and then `In review`. A person moves it to
-`Done` after reviewing the result.
+built until the decision is made and it is set to `To do`, and neither is a
+ticket that depends on it. Whoever builds a ticket moves its status to
+`In progress` and then `In review`. A person moves it to `Done` after
+reviewing the result.
 
 ## What this skill may change
 

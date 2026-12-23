@@ -89,7 +89,8 @@ one line saying why.
 ```
 
 `Blocked` means a decision or a PRD change is waiting; the ticket's Open
-questions say which. Don't build a `Blocked` ticket.
+questions say which. Don't build a `Blocked` ticket, or a ticket that
+depends on one.
 
 Types: **Feature** for anything users see or use, including a wording
 change; **Bug** for behaviour that differs from what the PRD or the user
@@ -126,6 +127,12 @@ if anything, to do for them.
 
 ## Updating a ticket
 
-When a ticket changes, edit it in place. Don't add a second copy. Keep the
-index table in step with each ticket's title, type, status, dependencies
-and PRD section.
+Edit a `To do` or `Blocked` ticket in place. Don't add a second copy.
+
+Once a ticket is `In progress`, `In review`, `Done` or `Dropped`, only its
+status and `Tracker` link change. It is the record of what was built or
+decided. Put a later change in a new ticket that names the old one in its
+Why. The new ticket depends on the old one, unless the old one is `Dropped`.
+
+Keep the index table in step with each ticket's title, type, status,
+dependencies and PRD section.
