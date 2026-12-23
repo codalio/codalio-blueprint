@@ -50,6 +50,10 @@ A question that only comes up later goes under the ticket's Open questions
 with your recommendation. If no one can answer (an unattended run), don't
 wait: go on with your recommended option, and record each choice under Open
 questions as `Assumed: ...`.
+A ticket built on an assumed product owner's decision (scope, wording, cost,
+a PRD change or a paid service) is `Blocked`. One built on any other
+assumption stays `To do`. One decision can block several tickets; mark each
+of them.
 
 ## Process Flow
 
