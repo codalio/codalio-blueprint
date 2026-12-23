@@ -80,7 +80,8 @@ mark each of them.
    - `In progress`, `In review`, `Done` or `Dropped`: leave it as it is. If
      the request changes or adds to what it covers, write a new ticket (see
      "Updating a ticket" in `references/plan-file.md`). If nothing changes,
-     don't write a second one.
+     don't write a second one. The exception is a `Dropped` ticket, which was
+     never built: if the request asks for that work again, write a new ticket.
 3. **Read the code**, when the project has code. Find the files, routes and
    components the work touches. Follow the project's own instructions for
    agents (`AGENTS.md`, `CLAUDE.md` or similar) and the patterns the code
