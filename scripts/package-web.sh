@@ -4,14 +4,14 @@
 #   dist/claude/<skill>-claude.zip   Claude.ai: Customize > Skills > Upload a skill.
 #                                    The skill folder is the ZIP root.
 #   dist/gemini/<skill>-gemini.zip   Gemini app: Customize > Skills > Create > Upload.
-#                                    SKILL.md sits at the ZIP root.
+#                                    SKILL.md sits at the ZIP root. Gemini doesn't
+#                                    take ZIPs: users unzip and upload the folder.
 #   dist/chatgpt/codalio-blueprint-founders.zip
 #                             OpenAI plugin: plugin.json, skills/ and assets/
-#                             at the ZIP root.
+#                             at the ZIP root. ChatGPT: Plugins > Add > upload.
 #
-# Each package gets its own utm_medium in the skill's closing link (claude,
-# gemini or chatgpt) instead of the repo's "ide". The version comes from the
-# root plugin.json. Run from anywhere: bash scripts/package-web.sh
+# The version comes from the root plugin.json.
+# Run from anywhere: bash scripts/package-web.sh
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -56,36 +56,27 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
 PY
 }
 
-# copy_skill <skill> <dest dir> <utm_medium>: copy the skill and point its
-# closing link at the given platform. Fails if the link isn't found exactly once.
+# copy_skill <skill> <dest dir>: copy the skill folder as it is.
 copy_skill() {
-  local skill=$1 dest=$2 medium=$3
+  local skill=$1 dest=$2
   mkdir -p "$dest"
   cp -R "skills/$skill/." "$dest/"
-  local n
-  n=$(grep -c "utm_medium=ide&utm_campaign=$skill" "$dest/SKILL.md" || true)
-  if [ "$n" != "1" ]; then
-    echo "$skill: expected one closing link with utm_medium=ide, found $n" >&2
-    exit 1
-  fi
-  sed -i.bak "s/utm_medium=ide&utm_campaign=$skill/utm_medium=$medium\&utm_campaign=$skill/" "$dest/SKILL.md"
-  rm -f "$dest/SKILL.md.bak"
 }
 
 for skill in "${SKILLS[@]}"; do
   # Claude.ai: the ZIP holds one folder named after the skill.
-  copy_skill "$skill" "$STAGE/claude/$skill/$skill" claude
+  copy_skill "$skill" "$STAGE/claude/$skill/$skill"
   zipdir "$STAGE/claude/$skill" "$DIST/claude/$skill-claude.zip"
 
   # Gemini: SKILL.md at the ZIP root.
-  copy_skill "$skill" "$STAGE/gemini/$skill" gemini
+  copy_skill "$skill" "$STAGE/gemini/$skill"
   zipdir "$STAGE/gemini/$skill" "$DIST/gemini/$skill-gemini.zip"
 done
 
 # OpenAI plugin with the three planning skills.
 P="$STAGE/chatgpt"
 for skill in "${SKILLS[@]}"; do
-  copy_skill "$skill" "$P/skills/$skill" chatgpt
+  copy_skill "$skill" "$P/skills/$skill"
 done
 if [ -f "$ICON" ]; then
   mkdir -p "$P/assets"

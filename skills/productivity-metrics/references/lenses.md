@@ -1,7 +1,8 @@
 # Productivity Metrics — Lens Prompts
 
-Three independent lenses over the same collector JSON (see `SKILL.md` step 2).
-Each lens receives: the collector JSON, the user's question, and the window.
+Three independent lenses over the same collected data (see `SKILL.md` step 2
+and `references/collecting.md`). Each lens receives: the collected data, the
+user's question, and the window.
 Every lens uses these shared rules:
 
 - Only PRs with `in_window: true` and `is_bot: false` count toward figures,
@@ -28,9 +29,20 @@ Cover:
 - **Change-failure proxy** — reverts in window, plus `fix` PRs that touched a
   file changed by a `feat` PR in the preceding 14 days. Label it a proxy.
 - **Work mix** — count of in-window PRs by conventional-commit `type`.
+- **Real change or not detected** — first check `control_charts.verdict`.
+  If it's `not_enough_prs`, there are no charts: say too few PRs fell in
+  full weeks of the window to chart, and stop. Otherwise `control_charts`
+  holds one chart per metric; give each one's verdict:
+  - `real_change`: the weeks, the rule that fired, and what changed then.
+  - `no_signal`: the average and the limits in one line, so a reader
+    knows how much a week can swing on its own. Say no change was
+    detected, not that nothing changed: the rules only catch large or
+    lasting shifts.
+  - `not_enough_weeks`: no data for that metric; make no claim.
 
 **Output contract:** Return a short markdown section per item above, each
-with figures and one sentence of interpretation. End with the single biggest
+with figures and one sentence of interpretation. Describe a metric as
+rising or falling only if its chart shows a signal. End with the single biggest
 constraint on delivery the data points to. No preamble.
 
 ## Lens 2 — Blueprint Impact
@@ -47,7 +59,13 @@ Cover:
 - **Before / after** — split all non-bot merged PRs (in or out of window) at
   the first adoption date. Compare median cycle time, review latency,
   merged PRs per week, and PR size across the two periods, with `n` for each
-  side. Use Lens 1's definitions.
+  side. Use Lens 1's definitions. If the adoption date falls inside the
+  window, say whether `control_charts` shows a signal starting near it. A
+  signal is evidence of a change. No signal is inconclusive, not evidence
+  of no change: the charts cover only full weeks of the window and need
+  several weeks to fire, so they miss most modest shifts. If
+  `control_charts` is `not_enough_prs` or a chart is `not_enough_weeks`,
+  treat it as no data.
 - **Traceability** — PRs whose `files` touch a skill artifact, or that came
   after an artifact and implement what it describes (judge from titles).
 - **Honest read** — one paragraph: what changed, what else changed at the
@@ -99,8 +117,11 @@ always sit next to a flow or collaboration figure. No preamble.
 ## 4. Individual — <subject>
 ## 5. Caveats & Data Gaps
 ## 6. Suggested Next Measurements
+## Appendix — Control Chart Values
+<for each chart: weekly values, average, mean moving range, limits>
 ```
 
 Section 5 collects every small-sample warning, unavailable metric, and
 causation caveat in one place. Section 6 names what would make the next
 report more reliable (e.g. "enable required reviews so review latency exists").
+The appendix lets the user check every control-chart verdict by hand.

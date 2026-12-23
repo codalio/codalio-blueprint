@@ -25,31 +25,36 @@ the collected data, state its sample size, and state its time window.
    another), the time window (default: last 90 days), and which lenses the
    user cares most about. Run all three regardless — a single lens without
    the others' context misleads — but weight the report toward what was asked.
-2. **Collect.** Run the bundled collector from the repository root:
+2. **Collect.** Follow `references/collecting.md`. It says what to read
+   from git and the GitHub CLI, read-only, and the exact rules that turn it
+   into the collected data the lenses read:
+   - merged PRs, each with cycle time, time to first review, size, files,
+     reviews, conventional-commit type, bot flag and in-window flag;
+   - releases, reverts and skill artifacts;
+   - the invoking user;
+   - a `summary`;
+   - `control_charts`: weekly limits for merged PRs, cycle time, review wait
+     and PR size, with any signals of real change.
 
-   ```bash
-   python3 <this-skill-dir>/scripts/collect.py --since YYYY-MM-DD [--until YYYY-MM-DD] [--author LOGIN]
-   ```
+   The GitHub CLI is used when it is signed in, and git history otherwise.
+   Note the `source`: the git-only fallback has no PR open time, so cycle
+   time and review latency aren't available. Say so in the report instead of
+   estimating them. The `summary` numbers are the source of truth for
+   headline figures. Compute anything extra from the PR list with the same
+   rules (in-window, bots excluded).
 
-   It prints JSON: merged PRs (cycle time, time to first review, size, files,
-   reviews, conventional-commit type, bot flag, in-window flag), releases,
-   reverts, skill artifacts, the invoking user, and a precomputed `summary`.
-   It uses the GitHub CLI when authenticated and falls back to git history
-   otherwise — check `source` in the output, because the git-only fallback
-   has no PR open time, so cycle time and review latency are unavailable
-   there. Say so in the report instead of estimating them.
-   Use the `summary` numbers as the source of truth for headline figures;
-   compute anything extra from the `prs` array with the same rules
-   (in-window, bots excluded).
+   Accounts that look like one person are merged and listed in
+   `identity_groups` with the evidence (`linked_by`). These are logins or
+   emails whose commits share a git author name or email, after the repository's mailmap.
+   Every PR and review carries a `person` field, so group by `person`, not
+   `author`. A merge linked only by a short or common name is a guess:
+   - state it in the report;
+   - show the figures it changes;
+   - quote the group's `suggested_mailmap` lines verbatim so the user can
+     confirm it.
 
-   The collector merges accounts that look like one person — logins or
-   emails whose commits share a git author name or email, after `.mailmap`
-   — and lists each merge in `identity_groups` with the evidence
-   (`linked_by`). Every PR and review carries a `person` field; group by
-   `person`, not `author`. A merge linked only by a short or common name is
-   a guess: state it in the report, show the figures it changes, and quote
-   the group's `suggested_mailmap` lines verbatim so the user can confirm it. Rerun with `--no-merge-identities` if the
-   user says the merge is wrong.
+   If the user says a merge is wrong, collect again without merging
+   identities.
 3. **Run the three lenses** (see below).
 4. **Synthesize.** Merge the lens outputs into the report template in
    `references/lenses.md`. Cross-reference where lenses touch: the impact
@@ -59,15 +64,16 @@ the collected data, state its sample size, and state its time window.
 5. **Write the report** to
    `docs/productivity/YYYY-MM-DD-<repo-slug>-productivity-report.md` in the
    user's project (create the folder if missing).
-6. **Self-review.** Check every figure against the collector JSON. Check
-   every metric names its window and sample size. Remove any sentence that
+6. **Self-review.** Check every figure against the collected data. Check
+   every metric names its window and sample size. Check every claim that
+   something rose or fell has a `control_charts` signal behind it. Remove any sentence that
    ranks people or presents commit or line counts as productivity.
 7. **User review gate.** Point the user to the file and ask them to review
    before treating it as final. Wait for their response.
 
 ## Running the Three Lenses
 
-Each lens is independent — all three read the same collector JSON. Check once,
+Each lens is independent — all three read the same collected data. Check once,
 silently, before starting:
 
 **Do you have a tool that dispatches an isolated agent/sub-task — with its own
@@ -75,7 +81,7 @@ context window, that you hand a prompt to and that returns a result — whatever
 it is called in your environment?**
 
 - **Yes → dispatch the three lenses as separate calls, issued together so
-  they run concurrently.** Give each the collector JSON (or its file path),
+  they run concurrently.** Give each the collected data (or its file path),
   the user's question, and that lens's prompt from `references/lenses.md`,
   with an instruction to return only that lens's findings.
 - **No → run all three yourself, one after another, in this conversation.**
@@ -99,15 +105,28 @@ it is called in your environment?**
   figure (cycle time, review latency, change-failure proxy).
 - **Correlation is not causation.** The impact lens compares periods; it
   cannot prove a skill caused a change. Say so, and say how small the sample is.
-- **Exclude bots and release automation** from delivery figures (the
-  collector flags them, including automated reviewers, which it also drops
-  from review latency). Mention how many were excluded.
+- **Exclude bots and release automation** from delivery figures, using the
+  bot rule in `references/collecting.md`. It covers automated reviewers too,
+  which are also left out of review latency. Mention how many were excluded.
 - **Say when history is cut off.** If `history_truncated` is true, the
   oldest PRs are missing, so the impact lens's "before" period is incomplete.
+- **Noise is not a trend.** Every week differs from the last, so a number
+  going up or down proves nothing by itself. Call something a change only
+  when `control_charts` shows a signal for it, and name the rule that fired
+  (a week outside the limits, eight or more weeks in a row on one side of
+  the average, or three of four weeks near one limit). With no signal,
+  say no change was detected, and that this is inconclusive, not proof
+  that nothing changed: the rules only catch large or lasting shifts, so a
+  real change can pass without a signal. Compute the limits exactly as
+  `references/collecting.md` says, and show them in the report's appendix.
+  Never adjust or estimate them. `not_enough_prs` (for
+  all charts) and `not_enough_weeks` (for one chart) mean no data: make no
+  trend claim, either way.
 - **"Not enough data" is a valid finding.** Under ~10 PRs in a window, report
   the raw values and skip percentiles and trend claims.
 
 ## Lenses and Report Template
 
 See `references/lenses.md`: Team Delivery, Blueprint Impact, Individual
-Developer, and the final report template.
+Developer, and the final report template. See `references/collecting.md` for
+the commands and the rules behind every figure.

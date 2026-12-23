@@ -26,11 +26,24 @@ processing, or dealing with strangers outside the neighborhood.
 ## 3. User Stories
 
 - As a tool owner, I want to list a tool with a photo and short description so that neighbors can find it.
+  - When an owner saves a tool with a name, category and photo, it appears in search for their neighborhood.
+  - When an owner tries to save a tool with no name or no category, it isn't saved and they're told what's missing.
+  - When someone from another neighborhood searches, the tool doesn't appear.
 - As a borrower, I want to search for a tool by name or category so that I can quickly find what I need nearby.
+  - When a borrower searches by a tool's name or category, the matching tools in their neighborhood are listed.
+  - When nothing matches, they see a "no tools found" message, not an empty page.
 - As a borrower, I want to see a tool's availability before requesting it so that I don't waste time on unavailable items.
 - As a tool owner, I want to approve or decline a borrow request so that I control who takes my tools.
+  - When a borrower requests a tool, its owner sees the request and can approve or decline it.
+  - When the owner approves, the tool shows as on loan and nobody else can request it until it's returned.
+  - When two borrowers request the same tool and one is approved, the other request is declined automatically.
+  - When anyone other than the owner tries to approve a request, it's refused.
 - As a borrower, I want to message the owner directly so that we can agree on pickup time and place.
+  - When a borrower sends a message about a loan, the owner sees it the next time they open the app.
+  - When someone who isn't the owner or borrower of a loan opens its messages, they can't read them.
 - As a tool owner, I want to mark a tool as returned so that it shows available again.
+  - When the owner marks a tool as returned, it shows as available in search again.
+  - When the borrower tries to mark a tool as returned, it's refused: only the owner can.
 - As a user, I want to see a simple trust signal (e.g. verified address, past successful loans) on someone's profile so that I feel safe lending or borrowing.
 - As a tool owner, I want to set a lending radius or limit lending to my building/neighborhood so that I only lend to people nearby.
 - As a borrower, I want to rate a loan after it's returned so that the community can trust future listings.
@@ -55,7 +68,15 @@ processing, or dealing with strangers outside the neighborhood.
 - Waitlists for popular tools
 - Optional deposit/damage-protection flow
 
-## 5. Data & Architecture Overview (lite)
+## 5. Non-requirements (what this product will not do)
+
+- **No rental fees.** Lending is a free favor between neighbors.
+- **No shipping or delivery.** Borrower and owner meet in person.
+- **Messages don't need to arrive instantly.** Seeing a new message on the next refresh is fine.
+- **No multi-city launch.** One neighborhood at a time.
+- **No anonymous use.** Everyone shares at least their neighborhood.
+
+## 6. Data & Architecture Overview (lite)
 
 > Lite pass — not a full architecture evaluation.
 
@@ -79,7 +100,7 @@ many Messages. A completed Loan can have one Rating from each side.
 - Real-time messaging can start as simple polling; don't build websocket infrastructure for MVP unless message volume in early testing proves it's needed.
 - Availability state on a Tool needs to be the single source of truth Loan requests check against, to avoid double-booking the same tool.
 
-## 6. Go-to-Market (lite)
+## 7. Go-to-Market (lite)
 
 > Lite pass — not a full GTM plan.
 
@@ -97,13 +118,13 @@ neighborhood's known informal tool-lenders as the first listings to seed
 supply. Proof point: 10 completed loans within the first neighborhood in the
 first 60 days.
 
-## 7. Open Questions
+## 8. Open Questions
 
 - What happens if a tool is damaged or not returned — is a deposit/protection flow required for MVP or genuinely deferrable to Later?
 - Should a Neighborhood be self-declared by the user or verified against an address?
-- Is cross-neighborhood borrowing ever allowed, or is it strictly scoped to one's own neighborhood for MVP?
+- After MVP, should borrowing across neighborhoods be allowed, or stay limited to one's own neighborhood? (MVP search shows only the borrower's own neighborhood.)
 
-## 8. Appendix: Assumptions
+## 9. Appendix: Assumptions
 
 - Assumes an initial launch targets one neighborhood at a time rather than a broad multi-city rollout.
 - Assumes users are willing to share an approximate address/neighborhood for the app to function — full anonymity is out of scope.

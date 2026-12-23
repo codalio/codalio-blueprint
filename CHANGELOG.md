@@ -1,5 +1,44 @@
 # Changelog
 
+## [0.8.0](https://github.com/codalio/codalio-blueprint/compare/v0.7.2...v0.8.0) (2026-12-16)
+
+
+### Features
+
+* add ChatGPT upload and fix Gemini install steps ([#56](https://github.com/codalio/codalio-blueprint/issues/56)) ([f0d6a7b](https://github.com/codalio/codalio-blueprint/commit/f0d6a7b0d991d02912d381847ef8e2e98aae6ac7))
+
+## [0.7.2](https://github.com/codalio/codalio-blueprint/compare/v0.7.1...v0.7.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* describe tools in words so Claude's plugin directory accepts the skills ([#53](https://github.com/codalio/codalio-blueprint/issues/53)) ([b7780e9](https://github.com/codalio/codalio-blueprint/commit/b7780e9c974c78ce953efee6436f83f5d6a400cc))
+
+## [0.7.1](https://github.com/codalio/codalio-blueprint/compare/v0.7.0...v0.7.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* remove the Codalio closing link and add a focused blueprint-review plugin ([#51](https://github.com/codalio/codalio-blueprint/issues/51)) ([2d7e6a5](https://github.com/codalio/codalio-blueprint/commit/2d7e6a529a1a8b97a96e26185f1a8bab4e0884f0))
+
+## [0.7.0](https://github.com/codalio/codalio-blueprint/compare/v0.6.0...v0.7.0) (2026-12-14)
+
+
+### Features
+
+* **directory:** add a   plugins/codalio-blueprint folder for Claude's plugin   directory ([#49](https://github.com/codalio/codalio-blueprint/issues/49)) ([31f0afc](https://github.com/codalio/codalio-blueprint/commit/31f0afc3601c887ba462ee703f226028a1c52eb6))
+* **productivity-metrics:** collect data with   git and gh commands instead of a script ([#48](https://github.com/codalio/codalio-blueprint/issues/48)) ([3b98151](https://github.com/codalio/codalio-blueprint/commit/3b981516b71ab8b3f679ad9f4e34b3e553665c44))
+
+## [0.6.0](https://github.com/codalio/codalio-blueprint/compare/v0.5.0...v0.6.0) (2026-12-10)
+
+
+### Features
+
+* add the Blueprint pane, a Claude Code mod for the skills ([#45](https://github.com/codalio/codalio-blueprint/issues/45)) ([86c6d55](https://github.com/codalio/codalio-blueprint/commit/86c6d550b8a131c6eb07f179d4a3893749786800))
+* **manifests:** add root plugin.json and keep every manifest in sync ([#42](https://github.com/codalio/codalio-blueprint/issues/42)) ([424c26b](https://github.com/codalio/codalio-blueprint/commit/424c26b75938a37cf5f9f13375a9dc043b774297))
+* run the planning skills in Claude and Gemini chat apps ([#43](https://github.com/codalio/codalio-blueprint/issues/43)) ([e742a8c](https://github.com/codalio/codalio-blueprint/commit/e742a8cafb9e80be853efd8ad4d4bb8ada685a0e))
+* **skills:** sharpen planning, review and metrics skills ([#47](https://github.com/codalio/codalio-blueprint/issues/47)) ([4c55a50](https://github.com/codalio/codalio-blueprint/commit/4c55a502940b201e46081dfcdc55b8ed169d9c90))
+
 ## [0.5.0](https://github.com/codalio/codalio-blueprint/compare/v0.4.0...v0.5.0) (2026-11-24)
 
 

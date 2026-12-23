@@ -25,8 +25,21 @@ Cover:
 - **MVP checklist** — every user story sorted into Now (must ship v1), Next
   (soon after), or Later (explicitly deferred). Every Now item should trace
   back to a user story above.
+- **Acceptance criteria** — for every story sorted into Now, 2-4 checkable
+  sentences of the form "When [situation], [what the user sees or what the
+  system does]." Someone who has never seen the code must be able to say
+  pass or fail for each one. At least one per story covers an edge case: an
+  empty list, a wrong or missing input, someone who isn't allowed, a step
+  that fails halfway. Write what should happen, not how to build it.
+- **Non-requirements** — 3-6 things this product deliberately does *not*
+  need to do or be, each with a short reason (e.g. "No offline mode: people
+  use it at home on wifi", "Lists may be a few minutes out of date", "One
+  language and one currency at launch"). These are qualities and behaviours
+  ruled out, not features postponed: a feature that's coming later belongs
+  under Later, not here. Without this list, whoever builds it, especially a
+  coding agent, adds them anyway.
 
-**Output contract:** Return only these five sections, in this order, as
+**Output contract:** Return only these seven sections, in this order, as
 markdown. No preamble, no meta-commentary about the process.
 
 ## Lens 2 — Architecture & Data (lite)
@@ -42,6 +55,9 @@ Cover:
 - **Key technical risks/decisions** — 3-5 bullets: things that could bite this
   project technically (a hard integration, a scaling assumption, a
   build-vs-buy call) and, where there's an obvious default, what to do about it.
+  Where a risk goes away once something is ruled out (e.g. "no need for
+  real-time sync, a refresh is fine"), say so: that is a non-requirement
+  the synthesis step adds to the PRD.
 
 **Output contract:** Return only these three sections, in this order, as
 markdown. Explicitly note in your response that this is a lite pass, not a
@@ -79,12 +95,15 @@ or, in a chat app, shows it in the chat (see SKILL.md §Where the PRD Goes):
 ## 1. Summary
 ## 2. Target User
 ## 3. User Stories
+<each story; under each story in Now, its acceptance criteria>
 ## 4. MVP Scope (Now / Next / Later)
-## 5. Data & Architecture Overview (lite)
-## 6. Go-to-Market (lite)
-## 7. Open Questions
-## 8. Appendix: Assumptions
+## 5. Non-requirements (what this product will not do)
+## 6. Data & Architecture Overview (lite)
+## 7. Go-to-Market (lite)
+## 8. Open Questions
+## 9. Appendix: Assumptions
 ```
 
-Sections 7-8 exist so the self-review step (SKILL.md step 6) has somewhere to
+Acceptance criteria sit under their story, not in a separate section, so a
+story and the checks that prove it's built stay together. Sections 8-9 exist so the self-review step (SKILL.md step 6) has somewhere to
 put unresolved items instead of silently guessing.

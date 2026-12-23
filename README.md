@@ -21,12 +21,32 @@ gemini extensions install https://github.com/codalio/codalio-blueprint
 npx skills add codalio/codalio-blueprint
 ```
 
-## No terminal? Use it in Claude or Gemini
+## No terminal? Use it in Claude, Gemini or ChatGPT
 
 The three planning skills (prd-builder, mvp-checklist and gtm-plan) also work
-in chat apps. Upload them to Claude or Gemini and get your PRD, MVP checklist
+in chat apps. Upload them to Claude, Gemini or ChatGPT and get your PRD, MVP checklist
 and launch plan right in the chat. See the
 [install guide](docs/blueprint-web.md).
+
+## Prefer buttons? Add the Blueprint pane
+
+In Claude Code (the desktop app's **Code** tab, VS Code or the terminal, not
+the chat tab or claude.ai), the **Blueprint pane** puts the skills behind
+buttons: type an idea and press **Write my PRD**, pick what to look at and
+press **Run security audit**, see your quality score and MVP progress, and
+read every PRD and report the skills wrote. After
+installing the skills as above:
+
+```
+/plugin marketplace update codalio-blueprint
+/plugin install blueprint-pane@codalio-blueprint
+```
+
+Type `/blueprint` to open it, or `/blueprint demo` to see it filled with
+sample data. Its **Create my app** button also publishes **Blueprint for
+Founders**, the planning flow as a web app, in your own Claude account, so you
+can use it on claude.ai and your phone and share it with your team. The [Blueprint pane guide](mods/blueprint-pane/README.md) has the
+desktop app steps and fixes for common problems.
 
 ## What's inside
 
@@ -47,7 +67,7 @@ If these skills help you, please star the repo so other people can find it.
 
 **Before:** "I want to build an app for neighbors to lend and borrow tools instead of everyone buying their own."
 
-**After:** a full PRD — summary, target user, user stories, MVP scope (Now/Next/Later), a lite architecture overview, a lite GTM plan, and open questions — written to `docs/prd/`. See a complete sample run: [`examples/2026-08-06-toolshare-prd.md`](examples/2026-08-06-toolshare-prd.md).
+**After:** a full PRD — summary, target user, user stories with acceptance criteria, MVP scope (Now/Next/Later), what the product will not do, a lite architecture overview, a lite GTM plan, and open questions — written to `docs/prd/`. See a complete sample run: [`examples/2026-08-06-toolshare-prd.md`](examples/2026-08-06-toolshare-prd.md).
 
 ![prd-builder writing the ToolShare PRD](assets/demo-plan.gif)
 
@@ -64,6 +84,8 @@ New skills and skill updates land on `main` via normal PRs — nothing auto-pull
 ```
 /plugin marketplace update codalio-blueprint
 ```
+
+If you installed the Blueprint pane, also run `/plugin update blueprint-pane@codalio-blueprint`.
 
 Then run `/reload-plugins` to load the changes into your current session, or just start a new session — either picks up the latest `main`. Auto-update is off by default for custom marketplaces like this one; toggle it on per-plugin via `/plugin` → Marketplaces → select this marketplace → Enable auto-update, if you'd rather not run the update command yourself.
 
@@ -121,12 +143,12 @@ Open a coding agent in the repository you want measured and ask in plain languag
 The agent confirms the repository and time window (the default is the last 90 days), collects the data, runs the lenses, and writes the report. It then asks you to review the report before you treat it as final.
 
 **Requirements:**
-- `git` and Python 3.8+. The collector uses the standard library only.
-- The GitHub CLI (`gh`), authenticated, is optional but recommended. Without it, the collector falls back to local git history. PR open times and reviews are not available in that mode, so cycle time and review latency are reported as unavailable rather than estimated.
+- `git`. Nothing else needs installing.
+- The GitHub CLI (`gh`), authenticated, is optional but recommended. Without it, the skill falls back to local git history. PR open times and reviews are not available in that mode, so cycle time and review latency are reported as unavailable rather than estimated.
 
 ### What it looks at
 
-A collector script, [`scripts/collect.py`](skills/productivity-metrics/scripts/collect.py), gathers the data as JSON. Every figure in the report traces back to it.
+The agent gathers the data with read-only `git` and `gh` commands, following the rules in [`references/collecting.md`](skills/productivity-metrics/references/collecting.md). Every figure in the report traces back to that data, and the report's appendix shows the control-chart values so you can check them.
 
 | Lens | What it measures |
 |---|---|
@@ -136,14 +158,8 @@ A collector script, [`scripts/collect.py`](skills/productivity-metrics/scripts/c
 
 **Data handling:**
 - **Bots and release automation** (for example release-please or Dependabot PRs) are excluded from every figure, and automated reviewers such as Copilot don't count toward review speed. The report says how many were excluded.
-- **One person with several accounts.** The collector merges accounts whose commits share a git author name or email, after applying `.mailmap`. The report states every merge and the evidence behind it, shows how the figures change, and prints the exact `.mailmap` lines to confirm the merge. Run the collector with `--no-merge-identities` to turn merging off.
+- **One person with several accounts.** The skill merges accounts whose commits share a git author name or email, after applying `.mailmap`. The report states every merge and the evidence behind it, shows how the figures change, and prints the exact `.mailmap` lines to confirm the merge. Tell it a merge is wrong and it reports the accounts separately.
 - **Committed evidence only.** The skill reads git and GitHub history. It never reads local agent session history, editor data, or other private files.
-
-To run the collector yourself, run this from the repository root:
-
-```bash
-python3 skills/productivity-metrics/scripts/collect.py --since 2026-07-01 [--until YYYY-MM-DD] [--author LOGIN] [--no-gh] [--no-merge-identities]
-```
 
 ### Guardrails
 
@@ -178,6 +194,32 @@ An excerpt from a real run on this repository, from the team delivery section:
 > **Biggest constraint:** review. Every PR that merged without review did so within 16 hours, and most within minutes. The only PRs that waited were the ones that went to review.
 
 See [`skills/productivity-metrics/SKILL.md`](skills/productivity-metrics/SKILL.md) for the full process and [`references/lenses.md`](skills/productivity-metrics/references/lenses.md) for the lens definitions.
+
+## What it runs and sends
+
+The skills are instructions written in Markdown. The codalio-blueprint plugin
+has no hooks, no MCP servers and no code that runs in the background, and it
+sends nothing to Codalio.
+
+- **Your agent does the work, with its usual permissions.** A skill tells
+  the agent what to read and write. The agent asks you before running a
+  command or changing a file, the same as for any other request.
+- **Reports stay in your project.** Every skill writes one Markdown file to
+  `docs/` (for example `docs/prd/` or `docs/security/`). In a chat app, the
+  document appears in the chat instead.
+- **No scripts.** productivity-metrics has the agent run read-only `git`
+  commands and, if the GitHub CLI is signed in, read your pull requests,
+  reviews and releases through your own GitHub login. The agent asks before
+  running them, as usual, and the data goes nowhere but the report.
+- **Nothing is added without asking.** code-quality and test-planning can
+  suggest a tool or a test setup, but they ask before adding any tool or
+  dependency, adding configuration or changing CI.
+- **No advertising.** No skill adds links, promotion or tracking to its
+  answers or to the documents it writes.
+
+The [Blueprint pane](mods/blueprint-pane/README.md#what-it-reads-and-sends) is
+a separate plugin with code of its own. Its README lists what it reads and
+sends, and what it asks you to approve.
 
 ## Roadmap
 

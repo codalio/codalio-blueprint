@@ -4,6 +4,7 @@ set -euo pipefail
 MANIFESTS=(
   "plugin.json"
   ".claude-plugin/plugin.json"
+  "plugins/codalio-blueprint/.claude-plugin/plugin.json"
   ".claude-plugin/marketplace.json"
   ".codex-plugin/plugin.json"
   ".cursor-plugin/plugin.json"
@@ -130,6 +131,70 @@ if node -e "
   if (bad) process.exit(1);
   console.log('OK: all manifest versions are ' + expected);
 " "${MANIFESTS[@]}"; then
+  :
+else
+  fail=1
+fi
+
+# Mods (Claude Code plugins under mods/) ship from the same marketplace, so
+# each must be listed there, keep the release version, and be bumped by
+# release-please; otherwise an update never reaches people who installed it.
+if node -e "
+  const fs = require('fs');
+  const path = require('path');
+  const expected = JSON.parse(fs.readFileSync('.release-please-manifest.json', 'utf8'))['.'];
+  const config = JSON.parse(fs.readFileSync('release-please-config.json', 'utf8'));
+  const bumped = new Set((config.packages['.']['extra-files'] || [])
+    .filter((e) => e.type === 'json' && e.jsonpath === '\$.version')
+    .map((e) => e.path));
+  const listed = JSON.parse(fs.readFileSync('.claude-plugin/marketplace.json', 'utf8')).plugins;
+  const dirs = fs.existsSync('mods') ? fs.readdirSync('mods', { withFileTypes: true }).filter((d) => d.isDirectory()) : [];
+  let bad = false;
+  const err = (msg) => { console.error(msg); bad = true; };
+  for (const d of dirs) {
+    const f = path.posix.join('mods', d.name, '.claude-plugin', 'plugin.json');
+    if (!fs.existsSync(f)) { err('mods/' + d.name + ': missing .claude-plugin/plugin.json'); continue; }
+    const m = JSON.parse(fs.readFileSync(f, 'utf8'));
+    if (m.name !== d.name) err(f + ': name \"' + m.name + '\" must match its folder, \"' + d.name + '\"');
+    if (m.version !== expected) err(f + ': version is \"' + m.version + '\" but .release-please-manifest.json says \"' + expected + '\"');
+    if (!bumped.has(f)) err(f + ': not in release-please-config.json extra-files with jsonpath \$.version, so releases will not bump it');
+    const entry = listed.find((p) => p.name === m.name);
+    if (!entry) err('.claude-plugin/marketplace.json: no plugins entry for mod ' + m.name);
+    else if (entry.source !== './mods/' + d.name) err('.claude-plugin/marketplace.json: ' + m.name + ' source must be ./mods/' + d.name);
+    else if (entry.version !== undefined) err('.claude-plugin/marketplace.json: ' + m.name + ' sets version. Remove it: the version comes from ' + f);
+  }
+  if (bad) process.exit(1);
+  console.log('OK: ' + dirs.length + ' mod(s) listed in the marketplace at version ' + expected);
+"; then
+  :
+else
+  fail=1
+fi
+
+# The Blueprint pane publishes the Blueprint for Founders app with the skill
+# text baked in. It must be rebuilt whenever those skills or its template change.
+if [ -f scripts/build-founders-app.mjs ]; then
+  node scripts/build-founders-app.mjs --check || fail=1
+fi
+
+# plugins/ holds the folders submitted to listings that read one folder:
+# codalio-blueprint (Claude's plugin directory) and blueprint-review
+# (github/awesome-copilot). Both are built from skills/ and the root manifests.
+# They must be rebuilt after any skill changes, and may hold only files the
+# directory accepts.
+node scripts/build-directory-plugin.mjs --check || fail=1
+
+# blueprint-review's manifest has its own description and keywords, so it isn't
+# in MANIFESTS, but releases must still bump its version with the others.
+if node -e "
+  const fs = require('fs');
+  const f = 'plugins/blueprint-review/plugin.json';
+  const config = JSON.parse(fs.readFileSync('release-please-config.json', 'utf8'));
+  const bumped = (config.packages['.']['extra-files'] || [])
+    .some((e) => e.type === 'json' && e.jsonpath === '\$.version' && e.path === f);
+  if (!bumped) { console.error(f + ': not in release-please-config.json extra-files with jsonpath \$.version, so releases will not bump it'); process.exit(1); }
+  console.log('OK: ' + f + ' is bumped by releases');
+"; then
   :
 else
   fail=1
