@@ -9,7 +9,7 @@ Before drawing anything, confirm who will use this screen. Take the default
 from the PRD's target user. If the PRD names none, the default is people who
 aren't developers. Confirm it with the user, with the default as the
 recommended option, unless the request already names the audience. Ask it
-in the skill's one round of questions, not as a separate stop. The
+in the skill's one round of questions, which comes before the mock-ups. The
 answer sets the vocabulary, how much technical detail sits behind an info
 icon, and how dense the screen can be.
 
@@ -44,7 +44,8 @@ ones:
    comes up in under a minute without databases or outside services. Don't
    start more than that only to see one screen.
 4. **Draw Current first** for a changed component, from the code, and check
-   it against the real screen. Proposed changes only what the ticket needs,
+   it against the real screen. If an earlier ticket in the plan changes the
+   same component, Current is what that ticket leaves; say so. Proposed changes only what the ticket needs,
    and everything else stays identical.
 5. **Say what you matched.** In each frame's notes, give the source file of
    the component you copied, or say it is new and name the nearest existing
@@ -58,7 +59,7 @@ styling approach, simplify it until it can.
 
 If you can search the web, look up current UI and UX practice for this kind
 of component (forms, empty states, error messages, settings, tooltips)
-before drawing. Prefer primary sources: W3C, MDN, Nielsen Norman Group,
+before drawing. A few searches are enough. Prefer primary sources: W3C, MDN, Nielsen Norman Group,
 Baymard, and published design systems. In the notes, name each practice you
 applied and link its source.
 
@@ -84,7 +85,9 @@ applied and link its source.
 - Sentence case. No exclamation marks. No emoji.
 - **The PRD wins.** When the PRD prescribes wording or behaviour that breaks
   a rule here, follow the PRD in Proposed and put the suggested change under
-  Open questions.
+  Open questions. When the user asks to change wording the PRD prescribes,
+  draw the user's new words, mark the ticket `Blocked` and put the PRD
+  change under Open questions.
 - **Emails and other messages** follow the same rules. When their wording
   changes, show them as a text frame with the subject line, and add them to
   the copy table.
@@ -118,7 +121,8 @@ For each mock-up, check and state the answer for:
 
 ## The HTML file
 
-Make one HTML file for any new or changed UI.
+Make one HTML file for any new or changed screen. A change only to an email
+or message needs just the text frame.
 
 - Self-contained: all CSS in one `<style>` block, and no external fonts,
   scripts, images or requests, so it opens offline.
