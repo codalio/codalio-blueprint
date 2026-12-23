@@ -14,3 +14,6 @@ npm-debug.log*
 
 # types Claude Code writes into a mod folder while developing it
 mods/*/.claude-plugin/types/
+
+# cache files
+__pycache__/
