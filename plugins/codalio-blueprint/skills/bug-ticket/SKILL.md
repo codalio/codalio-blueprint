@@ -46,6 +46,11 @@ reasonable readings point to different causes, the PRD contradicts itself,
 or the fix needs a decision from the product owner. Don't ask what the
 report, the PRD or the code already answers.
 
+A question that only comes up later goes under the ticket's Open questions
+with your recommendation. If no one can answer (an unattended run), don't
+wait: go on with your recommended option, and record each choice under Open
+questions as `Assumed: ...`.
+
 ## Process Flow
 
 1. **Find the ticket.** Look for `docs/plan/*-plan.md` and, if the user
@@ -68,8 +73,9 @@ report, the PRD or the code already answers.
    can't be found, say what you ruled out and what to try next. Don't
    guess.
 4. **Pathways.** List the other places that reach the same code, and the
-   user flows a fix could change. Mark each *unaffected*, *affected* or
-   *needs a decision*, with a reason.
+   user flows a fix could change. In the ticket, list the ones that are
+   *affected* or *need a decision*, with a reason, and give only the number
+   of unaffected ones.
 5. **Attack the draft fix.** If a fix was proposed, try to prove it wrong.
    Does it fix the cause or hide the symptom? What else breaks? Which edge
    cases does it miss, and which test is missing? Rank each finding
@@ -78,7 +84,9 @@ report, the PRD or the code already answers.
 6. **Fix plan.** The smallest change at the right layer, the regression test
    that fails before the fix and passes after it, and the risk of rolling it
    out. Say who was already affected and what, if anything, to do for them
-   (for example, send the confirmations that were missed). Add a Mermaid before/after diagram of the broken and the fixed
+   (for example, send the confirmations that were missed). If the report
+   asks a question ("did my booking go through?"), answer it in Rollout and
+   rollback and in the final summary. Add a Mermaid before/after diagram of the broken and the fixed
    behaviour, each under about 12 nodes.
 7. **Mock-up**, only when the fix changes the UI (an error message, a state,
    a layout). Read `references/ui-mockups.md` first and follow it.
@@ -86,7 +94,8 @@ report, the PRD or the code already answers.
    the plan file with the bug template in `references/plan-file.md`
    (create the file from its template if there is none), and update the
    ticket index. A new ticket
-   starts as `To do`. For an existing ticket, keep what it already says and
+   starts as `To do`, or `Blocked` when the fix can't start until someone
+   decides something. For an existing ticket, keep what it already says and
    add the new sections.
 9. **Copy to a tracker, only if asked.** If the user wants the bug in Jira,
    GitHub Issues, Linear or similar, and the agent has access, create or
@@ -101,8 +110,8 @@ report, the PRD or the code already answers.
 11. **User review gate.** Point the user to the ticket in the plan file, and
     to the mock-up if there is one. Give a three-line summary and list
     anything that needs the product owner's decision. Apply what they
-    change. If no one can answer (an unattended run), stop here and say the
-    ticket is waiting for review.
+    change. In an unattended run, stop here and say the ticket is waiting for
+    review.
 
 ## After the ticket
 
