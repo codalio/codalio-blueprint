@@ -49,8 +49,8 @@ done
 for ref in plan-file.md ui-mockups.md; do
   a="skills/ticket-plan/references/$ref"
   b="skills/bug-ticket/references/$ref"
-  if [ -f "$a" ] && [ -f "$b" ] && ! cmp -s "$a" "$b"; then
-    echo "DRIFT: $a and $b differ; keep the two copies the same"
+  if ! cmp -s "$a" "$b"; then
+    echo "DRIFT: $a and $b differ or one is missing; keep the two copies the same"
     fail=1
   fi
 done

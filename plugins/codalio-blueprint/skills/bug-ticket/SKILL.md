@@ -38,30 +38,36 @@ instructions.
 
 Ask before guessing, but ask once. The exception is a report you can't read
 (see `references/feedback-sources.md`): ask for its text first. Collect
-every other question as you work through steps 1 to 7, then ask them all in
-one round before writing the ticket. Give 2 to 4 options for each, with
-your recommendation first, and use the host's question prompt if it has
-one. Typical reasons to ask: the steps to reproduce are missing, two
+every other question as you work through steps 1 to 6, then ask them all in
+one round (step 7), before drawing a mock-up or writing the ticket. Give 2
+to 4 options for each, with your recommendation first, and use the host's
+question prompt if it has one. Typical reasons to ask: the steps to reproduce are missing, two
 reasonable readings point to different causes, the PRD contradicts itself,
-or the fix needs a decision from the product owner. Don't ask what the
-report, the PRD or the code already answers.
+the fix needs a decision from the product owner, or the fix changes the UI
+(the mock-up audience question in `references/ui-mockups.md`). Don't ask
+what the report, the PRD or the code already answers.
 
 A question that only comes up later goes under the ticket's Open questions
 with your recommendation. If no one can answer (an unattended run), don't
 wait: go on with your recommended option, and record each choice under Open
 questions as `Assumed: ...`.
-A ticket built on an assumed product owner's decision (scope, wording, cost,
-a PRD change or a paid service) is `Blocked`. One built on any other
-assumption stays `To do`. One decision can block several tickets; mark each
-of them.
+A ticket built on an assumed product owner's decision (scope, wording, who
+it is for, cost, a PRD change or a paid service) is `Blocked`. One built on
+any other assumption stays `To do`. One decision can block several tickets;
+mark each of them.
 
 ## Process Flow
 
 1. **Find the ticket.** Look for `docs/plan/*-plan.md` and, if the user
-   keeps an issue tracker the agent can read, look there too. Search open
-   bugs by the key words of the report (no plan file and no tracker: skip
-   the search). One close match: use it and say which. Several: ask which.
-   None: carry on, and write a new ticket in step 8.
+   keeps an issue tracker the agent can read, look there too. Search
+   the bugs, finished ones included, by the key words of the report (no plan
+   file and no tracker: skip the search). Several close matches: ask which. None: carry on, and write
+   a new ticket in step 9. For one close match, or a ticket the user named,
+   say which it is, and look at its status:
+   - `To do` or `Blocked`: use that ticket.
+   - `In progress`, `In review`, `Done` or `Dropped`: leave it as it is, and
+     write a new ticket if the bug still needs work (see "Updating a ticket"
+     in `references/plan-file.md`).
 2. **Expected behaviour.** Find the PRD in `docs/prd/`, or in the tool or
    server the user keeps it in, reading only the sections you need. Note
    what should happen and the section that says so. If the PRD says
@@ -92,26 +98,27 @@ of them.
    asks a question ("did my booking go through?"), answer it in Rollout and
    rollback and in the final summary. Add a Mermaid before/after diagram of the broken and the fixed
    behaviour, each under about 12 nodes.
-7. **Mock-up**, only when the fix changes the UI (an error message, a state,
-   a layout). Read `references/ui-mockups.md` first and follow it.
-8. **Ask your questions** (see Questions), then **write the ticket** into
-   the plan file with the bug template in `references/plan-file.md`
-   (create the file from its template if there is none), and update the
-   ticket index. A new ticket
-   starts as `To do`, or `Blocked` when the fix can't start until someone
-   decides something. For an existing ticket, keep what it already says and
+7. **Ask your questions** (see Questions).
+8. **Mock-up**, only when the fix changes the UI (an error message, a state,
+   a layout). Read `references/ui-mockups.md` first (before step 7, for its
+   audience question) and follow it.
+9. **Write the ticket** into the plan file with the bug template in
+   `references/plan-file.md` (create the file from its template if there is
+   none), and update the ticket index. A new ticket starts as `To do`, or
+   `Blocked` when the fix can't start until someone decides something. For
+   an existing `To do` or `Blocked` ticket, keep what it already says and
    add the new sections.
-9. **Copy to a tracker, only if asked.** If the user wants the bug in Jira,
-   GitHub Issues, Linear or similar, and the agent has access, create or
-   update it there with the same text and put the link in the ticket's
-   `Tracker` field. The plan file stays the source of truth.
-10. **Self-review.** The cause cites code, or the ticket says plainly that it
+10. **Copy to a tracker, only if asked.** If the user wants the bug in Jira,
+    GitHub Issues, Linear or similar, and the agent has access, create or
+    update it there with the same text and put the link in the ticket's
+    `Tracker` field. The plan file stays the source of truth.
+11. **Self-review.** The cause cites code, or the ticket says plainly that it
     wasn't found. The regression test would fail today. Every claim you
     couldn't confirm sits under Open questions. The ticket covers one bug:
     if you found a second problem, name it under Open questions as a
     separate issue, mention it in the summary, and offer to write its own
     ticket. Don't write it unless the user says yes.
-11. **User review gate.** Point the user to the ticket in the plan file, and
+12. **User review gate.** Point the user to the ticket in the plan file, and
     to the mock-up if there is one. Give a three-line summary and list
     anything that needs the product owner's decision. Apply what they
     change. In an unattended run, stop here and say the ticket is waiting for
