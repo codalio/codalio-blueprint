@@ -42,12 +42,20 @@ for skill in skills/*/SKILL.md; do
     const match = content.match(/^---\n([\s\S]*?)\n---/);
     if (!match) { console.error(skill + ': no frontmatter found'); process.exit(1); }
     const fm = match[1];
-    const nameMatch = fm.match(/^name:\s*(.+)$/m);
-    const descMatch = fm.match(/^description:\s*(.+)$/m);
-    if (!nameMatch || !nameMatch[1].trim()) { console.error(skill + ': empty or missing name'); process.exit(1); }
-    if (!descMatch || !descMatch[1].trim()) { console.error(skill + ': empty or missing description'); process.exit(1); }
+    // [ \t] and not \s, so an empty value never takes the next line as its own.
+    const field = (key) => {
+      const line = fm.match(new RegExp('^' + key + ':(.*)$', 'm'));
+      if (!line || !line[1].trim()) { console.error(skill + ': empty or missing ' + key); process.exit(1); }
+      if (!/^[ \t]/.test(line[1])) { console.error(skill + ': ' + key + ' needs a space after the colon'); process.exit(1); }
+      return line[1].trim();
+    };
+    const rawName = field('name');
+    field('description');
 
-    const name = nameMatch[1].replace(/[ \t]+#.*$/, '').trim().replace(/^(["'])(.*)\1$/, '$2');
+    // A quoted name is read up to its closing quote, so a # inside the quotes is kept; an
+    // unquoted name ends before a # comment.
+    const quoted = rawName.match(/^(["'])(.*?)\1/);
+    const name = quoted ? quoted[2] : rawName.replace(/[ \t]+#.*$/, '').trim();
     const folder = path.basename(path.dirname(skill));
     if (name !== folder) {
       console.error(skill + ': name "' + name + '" does not match folder "' + folder + '"');
